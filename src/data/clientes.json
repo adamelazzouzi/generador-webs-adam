@@ -1,0 +1,13 @@
+{
+  "generadoEn": "",
+  "resumen": {
+    "filasEntrada": 0,
+    "totalUnicos": 0,
+    "duplicadosOmitidos": 0,
+    "moviles": 0,
+    "fijos": 0,
+    "municipiosFallback": 0,
+    "nombresLimpiados": 0
+  },
+  "clientes": []
+}

@@ -1,0 +1,17 @@
+node_modules/
+build/
+dist/
+dist-ssr/
+coverage/
+.wrangler/
+.aistudio/
+public/assets/aistudio/
+.DS_Store
+*.log
+*.local
+.env*
+!.env.example
+motor/dist-demos/
+motor/dist-prod/
+motor/data/*.csv
+motor/data/clientes.json
