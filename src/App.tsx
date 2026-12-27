@@ -594,6 +594,7 @@ export function App() {
               onActualizarSlug={actualizarSlugSitio}
               onAbrirWebSola={abrirWebSola}
               onRestablecerOverride={restablecerOverride}
+              onVolverInicio={() => setVista('ejemplos')}
             />
           )}
 

@@ -55,6 +55,9 @@ export default defineConfig(() => {
           globIgnores: ['**/shared/imagenes/**'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/sitemap\.xml$/,
+            /^\/robots\.txt$/,
             /^\/shared\//,
             /^\/assets\//,
             /^\/[^/]+\/shared\//,
@@ -110,35 +113,53 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
-      // Sirve y copia motor/shared/imagenes/ (1.9 MB optimizadas) bajo /shared/imagenes/
-      // como fuente única de verdad en dev y build, evitando duplicar 10 MB en src/assets.
+      // Sirve y copia motor/shared/imagenes/ y motor/src/shared/{estilos.css,app.js} bajo /shared/
+      // como fuente única de verdad en dev, build y webs publicadas en Cloudflare KV.
       {
         name: 'serve-and-copy-motor-images',
         configureServer(server) {
           const motorImgs = path.resolve(__dirname, 'motor/shared/imagenes');
-          server.middlewares.use('/shared/imagenes', (req, res, next) => {
+          const motorSharedSrc = path.resolve(__dirname, 'motor/src/shared');
+          server.middlewares.use('/shared', (req, res, next) => {
             const rel = decodeURIComponent((req.url || '').split('?')[0]);
-            const fileName = path.basename(rel);
-            if (!fileName || fileName === '.' || fileName === '..') {
-              next();
+            if (rel === '/estilos.css' || rel === '/app.js') {
+              const assetPath = path.join(motorSharedSrc, rel.slice(1));
+              if (fs.existsSync(assetPath) && fs.statSync(assetPath).isFile()) {
+                res.setHeader(
+                  'Content-Type',
+                  rel.endsWith('.css')
+                    ? 'text/css; charset=utf-8'
+                    : 'application/javascript; charset=utf-8',
+                );
+                fs.createReadStream(assetPath).pipe(res);
+                return;
+              }
+            }
+            if (rel.startsWith('/imagenes/')) {
+              const fileName = path.basename(rel);
+              if (!fileName || fileName === '.' || fileName === '..') {
+                next();
+                return;
+              }
+              const fullPath = path.join(motorImgs, fileName);
+              if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+                next();
+                return;
+              }
+              const ext = path.extname(fileName).toLowerCase();
+              const mime =
+                ext === '.jpg' || ext === '.jpeg'
+                  ? 'image/jpeg'
+                  : ext === '.png'
+                    ? 'image/png'
+                    : ext === '.webp'
+                      ? 'image/webp'
+                      : 'application/octet-stream';
+              res.setHeader('Content-Type', mime);
+              fs.createReadStream(fullPath).pipe(res);
               return;
             }
-            const fullPath = path.join(motorImgs, fileName);
-            if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
-              next();
-              return;
-            }
-            const ext = path.extname(fileName).toLowerCase();
-            const mime =
-              ext === '.jpg' || ext === '.jpeg'
-                ? 'image/jpeg'
-                : ext === '.png'
-                  ? 'image/png'
-                  : ext === '.webp'
-                    ? 'image/webp'
-                    : 'application/octet-stream';
-            res.setHeader('Content-Type', mime);
-            fs.createReadStream(fullPath).pipe(res);
+            next();
           });
         },
         apply: undefined,
@@ -148,9 +169,20 @@ export default defineConfig(() => {
           }
           const distDir = path.resolve(__dirname, 'dist');
           const motorImgs = path.resolve(__dirname, 'motor/shared/imagenes');
-          const distImgs = path.resolve(distDir, 'shared/imagenes');
-          if (fs.existsSync(distDir) && fs.existsSync(motorImgs)) {
-            fs.cpSync(motorImgs, distImgs, {recursive: true, force: true});
+          const motorSharedSrc = path.resolve(__dirname, 'motor/src/shared');
+          const distShared = path.resolve(distDir, 'shared');
+          const distImgs = path.resolve(distShared, 'imagenes');
+          if (fs.existsSync(distDir)) {
+            fs.mkdirSync(distShared, {recursive: true});
+            for (const f of ['estilos.css', 'app.js']) {
+              const src = path.join(motorSharedSrc, f);
+              if (fs.existsSync(src)) {
+                fs.copyFileSync(src, path.join(distShared, f));
+              }
+            }
+            if (fs.existsSync(motorImgs)) {
+              fs.cpSync(motorImgs, distImgs, {recursive: true, force: true});
+            }
           }
         },
       },

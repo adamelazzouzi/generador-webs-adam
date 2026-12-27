@@ -640,3 +640,83 @@ export async function generarZipPublicacionPages(
   return construirZipBlob(entradas);
 }
 
+const DATA_URL_IMAGEN_SEGURA = /^data:image\/(?:jpeg|jpg|png|webp);base64,[a-zA-Z0-9+/=]+$/;
+
+/**
+ * Construye las 5 páginas HTML de producción listas para enviarse a /api/publicar
+ * y servirse en tiempo real desde Cloudflare Pages Functions + KV.
+ */
+export function construirPaquetePublicacion(
+  cliente: Cliente,
+  opciones: {
+    slug: string;
+    paletaId: PaletaId;
+    variante: VarianteId;
+    override?: ClienteOverride;
+    urlBase: string;
+  },
+): {
+  slug: string;
+  titulo: string;
+  paginas: Record<PaginaPreview, string>;
+} {
+  const ov = opciones.override;
+  const preparadoBase = aplicarOverrideEnCliente(cliente, {
+    modo: 'prod',
+    paletaId: opciones.paletaId,
+    variante: opciones.variante,
+    override: ov,
+  });
+
+  const slugLimpio = opciones.slug.trim().toLowerCase();
+  const baseLimpia = opciones.urlBase.replace(/\/+$/, '');
+  const urlSitio = `${baseLimpia}/${encodeURIComponent(slugLimpio)}`;
+  const heroOverride =
+    ov?.fotoHeroDataUrl && DATA_URL_IMAGEN_SEGURA.test(ov.fotoHeroDataUrl)
+      ? ov.fotoHeroDataUrl
+      : undefined;
+  const secOverride =
+    ov?.fotoSecDataUrl && DATA_URL_IMAGEN_SEGURA.test(ov.fotoSecDataUrl)
+      ? ov.fotoSecDataUrl
+      : undefined;
+
+  const preparado: Cliente = {
+    ...preparadoBase,
+    slug: slugLimpio,
+  };
+
+  const renderOpts = {
+    modo: 'prod' as const,
+    urlBase: urlSitio,
+    baseAssets: '/shared',
+    baseImagenes: '/shared/imagenes',
+  };
+
+  return {
+    slug: slugLimpio,
+    titulo: preparado.identidad.nombre,
+    paginas: {
+      inicio: renderPaginaInicio(preparado, {
+        ...renderOpts,
+        rutaRelativa: '/',
+        heroSrcOverride: heroOverride,
+        secSrcOverride: secOverride,
+      }),
+      'aviso-legal': renderPaginaLegal(preparado, 'aviso-legal', {
+        ...renderOpts,
+        rutaRelativa: '/aviso-legal.html',
+      }),
+      privacidad: renderPaginaLegal(preparado, 'privacidad', {
+        ...renderOpts,
+        rutaRelativa: '/privacidad.html',
+      }),
+      cookies: renderPaginaLegal(preparado, 'cookies', {
+        ...renderOpts,
+        rutaRelativa: '/cookies.html',
+      }),
+      '404': renderPagina404(preparado, { baseAssets: '/shared' }),
+    },
+  };
+}
+
+

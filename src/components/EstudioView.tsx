@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import {
   AlertTriangle,
   Check,
+  CheckCircle2,
   ChevronDown,
   Code2,
   Copy,
@@ -59,6 +60,7 @@ import {
 import { optimizarImagenCliente } from '../lib/imageOptimizer';
 import { useViewport } from '../lib/useViewport';
 import { DemoPreview } from './DemoPreview';
+import { PublicarModal } from './PublicarModal';
 
 type TabEstudio = 'diseno' | 'contenido' | 'secciones' | 'seo' | 'inspector';
 
@@ -72,6 +74,7 @@ interface EstudioViewProps {
   onActualizarSlug: (id: string, nuevoSlug: string) => string;
   onAbrirWebSola: (slug: string, pagina?: PaginaPreview) => void;
   onRestablecerOverride: (id: string) => void;
+  onVolverInicio: () => void;
 }
 
 const PAGINAS: Array<{ id: PaginaPreview; label: string }> = [
@@ -124,6 +127,7 @@ export function EstudioView({
   onActualizarSlug,
   onAbrirWebSola,
   onRestablecerOverride,
+  onVolverInicio,
 }: EstudioViewProps) {
   const { esMovil, esTablet, esEscritorio } = useViewport();
   const [tab, setTab] = useState<TabEstudio>('diseno');
@@ -136,6 +140,7 @@ export function EstudioView({
   const [exportando, setExportando] = useState(false);
   const [slugBorrador, setSlugBorrador] = useState(sitioActivo.slug);
   const [copiadoUrl, setCopiadoUrl] = useState(false);
+  const [publicarAbierto, setPublicarAbierto] = useState(false);
 
   useEffect(() => {
     setSlugBorrador(sitioActivo.slug);
@@ -580,10 +585,19 @@ export function EstudioView({
             type="button"
             disabled={exportando}
             onClick={descargarZip}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 h-[32px] rounded-md studio-btn-primary text-[12px] font-medium cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 h-[32px] rounded-md studio-btn-secondary text-[12px] font-medium cursor-pointer whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5 shrink-0" />
-            {exportando ? 'Generando…' : 'Descargar .zip'}
+            <span className="hidden sm:inline">{exportando ? 'Generando…' : '.zip'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPublicarAbierto(true)}
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 h-[32px] rounded-md studio-btn-primary text-[12px] font-semibold cursor-pointer whitespace-nowrap"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            <span>Acabé</span>
           </button>
         </div>
       </div>
@@ -1825,6 +1839,24 @@ export function EstudioView({
           </div>
         </aside>
       </div>
+
+      <PublicarModal
+        abierto={publicarAbierto}
+        sitio={sitioActivo}
+        override={ov}
+        paletaId={paletaId}
+        variante={variante}
+        urlBase={urlBase}
+        onCerrar={() => setPublicarAbierto(false)}
+        onActualizarSlug={(nuevo) => {
+          const final = onActualizarSlug(sitioActivo.id, nuevo);
+          setSlugBorrador(final);
+          return final;
+        }}
+        onVerEnApp={(slug) => onAbrirWebSola(slug)}
+        onDescargarZip={() => void descargarZip()}
+        onVolverInicio={onVolverInicio}
+      />
     </div>
   );
 }
