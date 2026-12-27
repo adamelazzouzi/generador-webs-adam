@@ -464,7 +464,7 @@ export function PublicarModal({
               </p>
               {estado === 'sin-kv' && (
                 <p className="text-[12px] text-[#71717A] dark:text-[#848894] mt-2 leading-relaxed">
-                  Para activar el botón en Cloudflare Pages, crea un KV llamado <span className="font-mono text-[#111315] dark:text-[#F4F5F7]">WEBGEN_SITES</span> y conéctalo en <strong>Settings → Functions → KV namespace bindings</strong>.
+                  Para activar el botón en Cloudflare Pages, ve a <strong>Settings → Bindings → Add → KV namespace</strong>, pon de nombre <span className="font-mono text-[#111315] dark:text-[#F4F5F7]">WEBGEN_SITES</span> y selecciona tu KV.
                 </p>
               )}
             </div>
