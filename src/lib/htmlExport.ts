@@ -64,7 +64,7 @@ export function construirOverrideJson(
 
 export function construirSitioExportJson(sitio: Cliente) {
   return {
-    formato: 'trama-sitio-v4',
+    formato: 'webgen-sitio-v1',
     exportadoEn: new Date().toISOString(),
     sitio,
   };

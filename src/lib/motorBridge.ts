@@ -8,6 +8,7 @@ import {
   parseTextoEstructurado,
 } from '../../motor/src/lib/normalizar.mjs';
 import { generarJsonLd, generarMetaHead } from '../../motor/src/lib/seo.mjs';
+import { aplicarOverrideCliente } from '../../motor/src/lib/override.mjs';
 import { auditarPaleta, obtenerPaleta } from '../../motor/src/lib/tema.mjs';
 import { obtenerContenidoPack, obtenerPack } from '../../motor/src/packs/index.mjs';
 import { renderPagina404, renderPaginaInicio, renderPaginaLegal } from '../../motor/src/templates/taller.mjs';
@@ -23,18 +24,18 @@ import { dataUrlABytes } from './imageOptimizer';
 import { construirZipBlob, type ZipEntryInput } from './zipBuilder';
 
 export const IMAGEN_MAP: Record<string, string> = {
-  'mecanica.jpg': '/src/assets/images/taller_mecanica_hero_1798356422221.jpg',
-  'mecanica-diagnosis.jpg': '/src/assets/images/taller_mecanica_diagnosis_1798357471036.jpg',
-  'mecanica-alineacion.jpg': '/src/assets/images/taller_mecanica_alineacion_1798357471031.jpg',
-  'mecanica-detalle.jpg': '/src/assets/images/taller_mecanica_detalle_1798357471466.jpg',
-  'recepcion.jpg': '/src/assets/images/taller_recepcion_1798357471218.jpg',
-  'chapa-pintura.jpg': '/src/assets/images/taller_chapa_hero_1798356422546.jpg',
-  'motos.jpg': '/src/assets/images/taller_motos_hero_1798356422817.jpg',
-  'camiones.jpg': '/src/assets/images/taller_camiones_hero_1798356422401.jpg',
-  'peluqueria.jpg': '/src/assets/images/peluqueria_hero_1798358603446.jpg',
-  'peluqueria-detalle.jpg': '/src/assets/images/peluqueria_detalle_1798358604384.jpg',
-  'reformas.jpg': '/src/assets/images/reformas_hero_1798358604433.jpg',
-  'reformas-detalle.jpg': '/src/assets/images/reformas_detalle_1798358604948.jpg',
+  'mecanica.jpg': '/shared/imagenes/mecanica.jpg',
+  'mecanica-diagnosis.jpg': '/shared/imagenes/mecanica-diagnosis.jpg',
+  'mecanica-alineacion.jpg': '/shared/imagenes/mecanica-alineacion.jpg',
+  'mecanica-detalle.jpg': '/shared/imagenes/mecanica-detalle.jpg',
+  'recepcion.jpg': '/shared/imagenes/recepcion.jpg',
+  'chapa-pintura.jpg': '/shared/imagenes/chapa-pintura.jpg',
+  'motos.jpg': '/shared/imagenes/motos.jpg',
+  'camiones.jpg': '/shared/imagenes/camiones.jpg',
+  'peluqueria.jpg': '/shared/imagenes/peluqueria.jpg',
+  'peluqueria-detalle.jpg': '/shared/imagenes/peluqueria-detalle.jpg',
+  'reformas.jpg': '/shared/imagenes/reformas.jpg',
+  'reformas-detalle.jpg': '/shared/imagenes/reformas-detalle.jpg',
 };
 
 export const ETIQUETAS_IMAGEN: Record<string, string> = {
@@ -88,109 +89,7 @@ export function aplicarOverrideEnCliente(
     override?: ClienteOverride;
   },
 ): Cliente {
-  const ov = opciones.override;
-  const horario = ov?.horario
-    ? ov.horario
-        .split('\n')
-        .map((l) => l.trim())
-        .filter(Boolean)
-    : cliente.horario;
-
-  const telefono = ov?.telefono !== undefined ? ov.telefono.trim() : cliente.contacto.telefono;
-  const compacto = telefono.replace(/[\s\-().]+/g, '');
-  const esMovil = /^(\+34|0034)?[67]\d{8}$/.test(compacto);
-  const soloDigitos = compacto.replace(/\D/g, '');
-  const whatsappNumero = esMovil
-    ? soloDigitos.startsWith('34')
-      ? soloDigitos
-      : `34${soloDigitos.slice(-9)}`
-    : '';
-  const igUrl = ov?.instagramUrl !== undefined ? ov.instagramUrl.trim() : cliente.contacto.instagram.url;
-  const igUsuario = ov?.instagramUsuario !== undefined ? ov.instagramUsuario.trim() : cliente.contacto.instagram.usuario;
-
-  const heroFile = ov?.heroFile || cliente.assets.heroFile || 'mecanica.jpg';
-  const secundariaFile = ov?.secundariaFile || cliente.assets.secundariaFile || 'recepcion.jpg';
-
-  return {
-    ...cliente,
-    modo: opciones.modo,
-    identidad: {
-      ...cliente.identidad,
-      nombre: ov?.nombre?.trim() || cliente.identidad.nombre,
-      categoria: ov?.categoria?.trim() || cliente.identidad.categoria,
-    },
-    tema: {
-      paletaId: opciones.paletaId || ov?.paletaId || cliente.tema.paletaId,
-      variante: opciones.variante || ov?.variante || cliente.tema.variante || 'editorial',
-      tipografiaId: ov?.tipografiaId || cliente.tema.tipografiaId || 'jakarta-dm',
-      estiloBorde: ov?.estiloBorde || cliente.tema.estiloBorde || 'suave',
-      texturaFondo: ov?.texturaFondo || cliente.tema.texturaFondo || 'atmosfera',
-      densidad: ov?.densidad || cliente.tema.densidad || 'equilibrada',
-      acentoPersonalizado:
-        ov?.acentoPersonalizado !== undefined
-          ? ov.acentoPersonalizado
-          : cliente.tema.acentoPersonalizado || '',
-    },
-    ubicacion: {
-      ...cliente.ubicacion,
-      municipio: ov?.municipio?.trim() || cliente.ubicacion.municipio,
-      provincia: ov?.provincia?.trim() || cliente.ubicacion.provincia,
-      direccion: ov?.direccion !== undefined ? ov.direccion.trim() : cliente.ubicacion.direccion,
-      codigoPostal: ov?.codigoPostal !== undefined ? ov.codigoPostal.trim() : cliente.ubicacion.codigoPostal,
-      urlMaps: ov?.urlMaps !== undefined ? ov.urlMaps.trim() : cliente.ubicacion.urlMaps,
-    },
-    contacto: {
-      ...cliente.contacto,
-      telefono,
-      esMovil,
-      metodoPrincipal: esMovil ? 'whatsapp' : igUrl ? 'instagram' : 'telefono',
-      email: ov?.email !== undefined ? ov.email.trim() : cliente.contacto.email,
-      whatsapp: {
-        ...cliente.contacto.whatsapp,
-        numero: whatsappNumero,
-      },
-      instagram: {
-        usuario: igUsuario,
-        url: igUrl,
-      },
-    },
-    horario,
-    contenido: ov?.contenido
-      ? {
-          ...(cliente.contenido || {}),
-          ...ov.contenido,
-        }
-      : cliente.contenido,
-    secciones: ov?.secciones
-      ? {
-          ...(cliente.secciones || {}),
-          ...ov.secciones,
-        }
-      : cliente.secciones,
-    legal: {
-      razonSocial: ov?.razonSocial !== undefined ? ov.razonSocial.trim() : cliente.legal.razonSocial,
-      identificadorFiscal:
-        ov?.identificadorFiscal !== undefined
-          ? ov.identificadorFiscal.trim()
-          : cliente.legal.identificadorFiscal,
-    },
-    seo: {
-      titulo: ov?.seoTitulo !== undefined ? ov.seoTitulo.trim() : cliente.seo.titulo || '',
-      dominio: ov?.dominio !== undefined ? ov.dominio.trim() : cliente.seo.dominio,
-      descripcion:
-        ov?.seoDescripcion !== undefined && ov.seoDescripcion.trim()
-          ? ov.seoDescripcion.trim()
-          : cliente.seo.descripcion,
-    },
-    assets: {
-      ...cliente.assets,
-      heroFile,
-      secundariaFile,
-      hero: `/shared/imagenes/${heroFile}`,
-      secundaria: `/shared/imagenes/${secundariaFile}`,
-      og: `/shared/imagenes/${heroFile}`,
-    },
-  };
+  return aplicarOverrideCliente(cliente, opciones);
 }
 
 export function renderHtmlDesdeMotor(
@@ -213,7 +112,7 @@ export function renderHtmlDesdeMotor(
   });
 
   const cssInline = opciones.inlineParaIframe ? estilosCss : '';
-  const baseImagenes = opciones.inlineParaIframe ? '/__kaze_img__' : '/shared/imagenes';
+  const baseImagenes = opciones.inlineParaIframe ? '/__webgen_img__' : '/shared/imagenes';
 
   let html = '';
   if (opciones.pagina === 'aviso-legal' || opciones.pagina === 'privacidad' || opciones.pagina === 'cookies') {
@@ -244,7 +143,7 @@ export function renderHtmlDesdeMotor(
 
   if (opciones.inlineParaIframe) {
     for (const [nombreArchivo, rutaReal] of Object.entries(IMAGEN_MAP)) {
-      html = html.replaceAll(`/__kaze_img__/${nombreArchivo}`, rutaReal);
+      html = html.replaceAll(`/__webgen_img__/${nombreArchivo}`, rutaReal);
     }
     html = html.replace(
       '</head>',
@@ -264,13 +163,13 @@ document.addEventListener('click',function(e){
   var mapa={'./':'inicio','./index.html':'inicio','index.html':'inicio','./aviso-legal.html':'aviso-legal','aviso-legal.html':'aviso-legal','./privacidad.html':'privacidad','privacidad.html':'privacidad','./cookies.html':'cookies','cookies.html':'cookies'};
   if(mapa[h]){
     e.preventDefault();
-    window.parent.postMessage({type:'kaze-preview-nav',pagina:mapa[h]},'*');
+    window.parent.postMessage({type:'webgen-preview-nav',pagina:mapa[h]},'*');
   }else if(h.endsWith('.html')){
     e.preventDefault();
   }
 });
 window.addEventListener('message',function(ev){
-  if(ev.data&&ev.data.type==='kaze-preview-scroll-top'){
+  if(ev.data&&ev.data.type==='webgen-preview-scroll-top'){
     window.scrollTo({top:0,behavior:'smooth'});
   }
 });
@@ -384,7 +283,7 @@ export function ingestarArchivoEnNavegador(
     } else if (parsed && Array.isArray(parsed.items)) {
       filas = parsed.items;
     } else {
-      throw new Error('El JSON debe ser un array de registros, clientes.json o un archivo .trama.json.');
+      throw new Error('El JSON debe ser un array de registros, clientes.json o un archivo .webgen.json / .trama.json.');
     }
   } else {
     filas = parseCSV(limpio);
@@ -668,19 +567,28 @@ export async function generarZipPublicacionPages(
 
     entradas.push({
       ruta: `public/${slug}/index.html`,
-      contenido: renderPaginaInicio(preparado, renderOpts),
+      contenido: renderPaginaInicio(preparado, { ...renderOpts, rutaRelativa: `/${slug}/` }),
     });
     entradas.push({
       ruta: `public/${slug}/aviso-legal.html`,
-      contenido: renderPaginaLegal(preparado, 'aviso-legal', renderOpts),
+      contenido: renderPaginaLegal(preparado, 'aviso-legal', {
+        ...renderOpts,
+        rutaRelativa: `/${slug}/aviso-legal.html`,
+      }),
     });
     entradas.push({
       ruta: `public/${slug}/privacidad.html`,
-      contenido: renderPaginaLegal(preparado, 'privacidad', renderOpts),
+      contenido: renderPaginaLegal(preparado, 'privacidad', {
+        ...renderOpts,
+        rutaRelativa: `/${slug}/privacidad.html`,
+      }),
     });
     entradas.push({
       ruta: `public/${slug}/cookies.html`,
-      contenido: renderPaginaLegal(preparado, 'cookies', renderOpts),
+      contenido: renderPaginaLegal(preparado, 'cookies', {
+        ...renderOpts,
+        rutaRelativa: `/${slug}/cookies.html`,
+      }),
     });
     entradas.push({
       ruta: `public/${slug}/404.html`,

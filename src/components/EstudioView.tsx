@@ -42,6 +42,7 @@ import {
   generarZipPublicacionPages,
   inspeccionarSitio,
   obtenerDefaultsContenido,
+  renderHtmlDesdeMotor,
   type PaginaPreview,
 } from '../lib/motorBridge';
 import { DENSIDADES, ESTILOS_BORDE, PALETAS, TEXTURAS_FONDO, TIPOGRAFIAS, esHexValido } from '../lib/tema';
@@ -198,23 +199,36 @@ export function EstudioView({
     e.target.value = '';
   }
 
+  function obtenerHtmlPaginaActiva(): string {
+    if (pagina === 'inicio') return inspeccion.html;
+    return renderHtmlDesdeMotor(sitioActivo, {
+      pagina,
+      modo,
+      paletaId,
+      variante,
+      override: ov,
+      urlBase,
+      inlineParaIframe: false,
+    });
+  }
+
   function descargarHtml() {
     descargarArchivo(
       `${sitioActivo.slug}-${pagina}.html`,
-      inspeccion.html,
+      obtenerHtmlPaginaActiva(),
       'text/html;charset=utf-8',
     );
-    avisar('HTML descargado.');
+    avisar(`HTML (${pagina}) descargado.`);
   }
 
   function descargarConfigTrama() {
     const payload = construirSitioExportJson(inspeccion.preparado);
     descargarArchivo(
-      `${sitioActivo.slug}.trama.json`,
+      `${sitioActivo.slug}.webgen.json`,
       JSON.stringify(payload, null, 2),
       'application/json;charset=utf-8',
     );
-    avisar('Archivo .trama.json exportado.');
+    avisar('Archivo .webgen.json exportado.');
   }
 
   function descargarOverrideProd() {
@@ -245,8 +259,8 @@ export function EstudioView({
   }
 
   async function copiarHtml() {
-    await navigator.clipboard.writeText(inspeccion.html);
-    avisar('HTML copiado al portapapeles.');
+    await navigator.clipboard.writeText(obtenerHtmlPaginaActiva());
+    avisar(`HTML (${pagina}) copiado al portapapeles.`);
   }
 
   async function copiarUrlPublica() {
@@ -1479,7 +1493,7 @@ export function EstudioView({
                     className="inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-0 py-2 px-3 rounded-md border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700"
                   >
                     <FileJson className="w-3.5 h-3.5 shrink-0" />
-                    .trama.json
+                    .webgen.json
                   </button>
                 </div>
               </>

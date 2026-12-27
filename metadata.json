@@ -1,6 +1,6 @@
 {
-  "name": "TermuxDoc",
-  "description": "Generador de comandos para Termux que exporta la estructura de carpetas y el contenido de los archivos en un documento Markdown organizado.",
+  "name": "Web Generator — Desarrollado por Adam",
+  "description": "Estudio y motor estático agnóstico para crear, personalizar, auditar y publicar webs profesionales bajo https://generador-webs-adam.pages.dev.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

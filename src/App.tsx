@@ -4,7 +4,10 @@ import type { Cliente, ClienteOverride, ClientesBundle } from './types';
 import { fusionarLotesEnNavegador, type PaginaPreview } from './lib/motorBridge';
 import {
   cargarEstadoInicial,
+  eliminarOverrideSitio,
+  guardarOverrideSitio,
   guardarValor,
+  reemplazarOverridesTodos,
   type BackupCompleto,
 } from './lib/almacen';
 import {
@@ -19,6 +22,8 @@ import { GenerarView } from './components/GenerarView';
 import { EstudioView } from './components/EstudioView';
 import { MotorView } from './components/MotorView';
 import { SitioAutonomoView } from './components/SitioAutonomoView';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 type VistaId = 'proyectos' | 'generar' | 'estudio' | 'motor';
 
@@ -49,6 +54,7 @@ export function App() {
   const [ultimoBackup, setUltimoBackup] = useState<string>('');
   const [sitioActivoId, setSitioActivoId] = useState<string>('');
   const hydratedRef = useRef(false);
+  const overrideTimersRef = useRef<Map<string, number>>(new Map());
 
   useEffect(() => {
     function sincronizarRuta() {
@@ -84,12 +90,12 @@ export function App() {
   }, [bundle, motorAlmacen]);
 
   useEffect(() => {
-    if (!hydratedRef.current) return;
-    const t = window.setTimeout(() => {
-      void guardarValor('overrides', overridesMap, motorAlmacen);
-    }, 250);
-    return () => window.clearTimeout(t);
-  }, [overridesMap, motorAlmacen]);
+    const timers = overrideTimersRef.current;
+    return () => {
+      timers.forEach((timerId) => window.clearTimeout(timerId));
+      timers.clear();
+    };
+  }, []);
 
   useEffect(() => {
     if (!hydratedRef.current) return;
@@ -171,14 +177,24 @@ export function App() {
       resumen: { ...prev.resumen, totalUnicos: prev.clientes.length + 1 },
     }));
     if (ovOrigen) {
-      setOverridesMap((prev) => ({
-        ...prev,
-        [copia.id]: { ...ovOrigen, nombre: `${ovOrigen.nombre || origen.identidad.nombre} (Copia)` },
-      }));
+      const copiaOv: ClienteOverride = {
+        ...ovOrigen,
+        nombre: `${ovOrigen.nombre || origen.identidad.nombre} (Copia)`,
+      };
+      setOverridesMap((prev) => {
+        const nextMap = { ...prev, [copia.id]: copiaOv };
+        void guardarOverrideSitio(copia.id, copiaOv, motorAlmacen, nextMap);
+        return nextMap;
+      });
     }
   }
 
   function eliminarSitio(id: string) {
+    const pending = overrideTimersRef.current.get(id);
+    if (pending !== undefined) {
+      window.clearTimeout(pending);
+      overrideTimersRef.current.delete(id);
+    }
     setBundle((prev) => {
       const restantes = prev.clientes.filter((c) => c.id !== id);
       return {
@@ -191,6 +207,7 @@ export function App() {
     setOverridesMap((prev) => {
       const copia = { ...prev };
       delete copia[id];
+      void eliminarOverrideSitio(id, motorAlmacen, copia);
       return copia;
     });
     if (sitioActivoId === id) {
@@ -213,22 +230,42 @@ export function App() {
     return { anadidos: res.anadidos, duplicadosSaltados: res.duplicadosSaltados };
   }
 
-
   function actualizarOverride(id: string, next: ClienteOverride) {
-    setOverridesMap((prev) => ({ ...prev, [id]: next }));
+    setOverridesMap((prev) => {
+      const nextMap = { ...prev, [id]: next };
+      const previo = overrideTimersRef.current.get(id);
+      if (previo !== undefined) {
+        window.clearTimeout(previo);
+      }
+      const timer = window.setTimeout(() => {
+        overrideTimersRef.current.delete(id);
+        void guardarOverrideSitio(id, next, motorAlmacen, nextMap);
+      }, 220);
+      overrideTimersRef.current.set(id, timer);
+      return nextMap;
+    });
   }
 
   function restablecerOverride(id: string) {
+    const pending = overrideTimersRef.current.get(id);
+    if (pending !== undefined) {
+      window.clearTimeout(pending);
+      overrideTimersRef.current.delete(id);
+    }
     setOverridesMap((prev) => {
       const copia = { ...prev };
       delete copia[id];
+      void eliminarOverrideSitio(id, motorAlmacen, copia);
       return copia;
     });
   }
 
   function restaurarBackup(backup: BackupCompleto) {
+    overrideTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+    overrideTimersRef.current.clear();
     setBundle(backup.bundle);
     setOverridesMap(backup.overridesMap);
+    void reemplazarOverridesTodos(backup.overridesMap, motorAlmacen);
     setSitioActivoId(backup.bundle.clientes[0]?.id || '');
     setVista('proyectos');
   }
@@ -306,18 +343,21 @@ export function App() {
             })}
           </nav>
 
-          {/* En móvil, oculta "Nueva web" cuando ya estás en Generar para evitar redundancia */}
-          <button
-            type="button"
-            onClick={() => setVista('generar')}
-            className={`${
-              vista === 'generar' ? 'hidden md:inline-flex' : 'inline-flex'
-            } items-center gap-1.5 px-3 sm:px-3.5 min-h-[38px] rounded-md bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-medium whitespace-nowrap shrink-0`}
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span className="min-[380px]:inline hidden">Nueva web</span>
-            <span className="min-[380px]:hidden">Nueva</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton />
+            {/* En móvil, oculta "Nueva web" cuando ya estás en Generar para evitar redundancia */}
+            <button
+              type="button"
+              onClick={() => setVista('generar')}
+              className={`${
+                vista === 'generar' ? 'hidden md:inline-flex' : 'inline-flex'
+              } items-center gap-1.5 px-3 sm:px-3.5 min-h-[38px] rounded-md bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-medium whitespace-nowrap shrink-0`}
+            >
+              <Plus className="w-4 h-4 shrink-0" />
+              <span className="min-[380px]:inline hidden">Nueva web</span>
+              <span className="min-[380px]:hidden">Nueva</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -419,6 +459,7 @@ export function App() {
           })}
         </div>
       </nav>
+      <OfflineIndicator />
     </div>
   );
 }

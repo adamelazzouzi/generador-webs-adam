@@ -3,27 +3,150 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      VitePWA({
+        registerType: 'autoUpdate',
+        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+        manifest: {
+          id: '/',
+          name: 'Web Generator — Estudio Estático',
+          short_name: 'WebGen',
+          description:
+            'Estudio y motor estático agnóstico para crear, personalizar, auditar y publicar webs rápidas.',
+          lang: 'es',
+          theme_color: '#0F172A',
+          background_color: '#F8FAFC',
+          display: 'standalone',
+          start_url: '/',
+          scope: '/',
+          icons: [
+            {
+              src: '/pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        },
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globIgnores: ['**/shared/imagenes/**'],
+          navigateFallback: '/index.html',
+          navigateFallbackDenylist: [
+            /^\/shared\//,
+            /^\/assets\//,
+            /^\/[^/]+\/shared\//,
+            /^\/[^/]+\/.*\.html$/,
+          ],
+          runtimeCaching: [
+            {
+              urlPattern: /\/shared\/imagenes\/.*\.(?:jpg|jpeg|png|webp)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'webgen-imagenes-cache',
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-cache',
+                expiration: {
+                  maxEntries: 12,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'gstatic-fonts-cache',
+                expiration: {
+                  maxEntries: 16,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+          ],
+        },
+        devOptions: {
+          enabled: true,
+          type: 'module',
+        },
+      }),
+      // Sirve y copia motor/shared/imagenes/ (1.9 MB optimizadas) bajo /shared/imagenes/
+      // como fuente única de verdad en dev y build, evitando duplicar 10 MB en src/assets.
       {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
+        name: 'serve-and-copy-motor-images',
+        configureServer(server) {
+          const motorImgs = path.resolve(__dirname, 'motor/shared/imagenes');
+          server.middlewares.use('/shared/imagenes', (req, res, next) => {
+            const rel = decodeURIComponent((req.url || '').split('?')[0]);
+            const fileName = path.basename(rel);
+            if (!fileName || fileName === '.' || fileName === '..') {
+              next();
+              return;
+            }
+            const fullPath = path.join(motorImgs, fileName);
+            if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+              next();
+              return;
+            }
+            const ext = path.extname(fileName).toLowerCase();
+            const mime =
+              ext === '.jpg' || ext === '.jpeg'
+                ? 'image/jpeg'
+                : ext === '.png'
+                  ? 'image/png'
+                  : ext === '.webp'
+                    ? 'image/webp'
+                    : 'application/octet-stream';
+            res.setHeader('Content-Type', mime);
+            fs.createReadStream(fullPath).pipe(res);
+          });
+        },
+        apply: undefined,
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          const motorImgs = path.resolve(__dirname, 'motor/shared/imagenes');
+          const distImgs = path.resolve(distDir, 'shared/imagenes');
+          if (fs.existsSync(distDir) && fs.existsSync(motorImgs)) {
+            fs.cpSync(motorImgs, distImgs, {recursive: true, force: true});
           }
         },
       },
@@ -40,6 +163,9 @@ export default defineConfig(() => {
       },
     },
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

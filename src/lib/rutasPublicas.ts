@@ -1,25 +1,8 @@
+import { esSlugReservado } from '../../motor/src/lib/override.mjs';
 import type { Cliente } from '../types';
 import type { PaginaPreview } from './motorBridge';
 
 export const URL_BASE_DEFECTO = 'https://generador-webs-adam.pages.dev';
-
-const SLUGS_RESERVADOS = new Set([
-  'assets',
-  'shared',
-  'src',
-  'api',
-  'index',
-  'index.html',
-  'robots.txt',
-  'sitemap.xml',
-  'favicon.ico',
-  'manifest.webmanifest',
-  'sw.js',
-  '_headers',
-  '_redirects',
-  '404',
-  '404.html',
-]);
 
 const PAGINAS_POR_ARCHIVO: Record<string, PaginaPreview> = {
   '': 'inicio',
@@ -40,9 +23,7 @@ export function limpiarSlug(texto = ''): string {
     .slice(0, 48);
 }
 
-export function esSlugReservado(slug: string): boolean {
-  return !slug || SLUGS_RESERVADOS.has(slug.toLowerCase());
-}
+export { esSlugReservado };
 
 export function resolverSlugUnico(
   deseado: string,

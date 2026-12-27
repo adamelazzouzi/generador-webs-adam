@@ -310,6 +310,7 @@ export function renderPaginaInicio(cliente, opciones = {}) {
     varianteOverride,
     heroSrcOverride,
     secSrcOverride,
+    rutaRelativa,
   } = opciones;
 
   const sector = cliente.identidad?.sector || 'negocio';
@@ -345,7 +346,7 @@ export function renderPaginaInicio(cliente, opciones = {}) {
     modo,
     urlBase,
     baseImagenes,
-    rutaRelativa: modo === 'demo' ? `/${cliente.slug}/` : '/',
+    rutaRelativa: rutaRelativa ?? (modo === 'demo' ? `/${cliente.slug}/` : '/'),
   });
   const jsonLd = generarJsonLd(cliente, modo);
   const styleBlock = cssInline
@@ -760,6 +761,7 @@ export function renderPaginaLegal(cliente, tipo, opciones = {}) {
     baseAssets = '/shared',
     baseImagenes = `${baseAssets}/imagenes`,
     cssInline = '',
+    rutaRelativa,
   } = opciones;
   const paleta = obtenerPaleta(cliente.tema?.paletaId, cliente.tema?.acentoPersonalizado);
   const tipografia = obtenerTipografia(cliente.tema?.tipografiaId);
@@ -783,7 +785,7 @@ export function renderPaginaLegal(cliente, tipo, opciones = {}) {
     urlBase,
     baseImagenes,
     tituloPagina: titulo,
-    rutaRelativa: modo === 'demo' ? `/${cliente.slug}/${tipo}.html` : `/${tipo}.html`,
+    rutaRelativa: rutaRelativa ?? (modo === 'demo' ? `/${cliente.slug}/${tipo}.html` : `/${tipo}.html`),
   });
   const styleBlock = cssInline
     ? `<style>${cssVariables(paleta, tipografia, estiloBorde, densidad)}\n${cssInline}</style>`

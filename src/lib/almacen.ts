@@ -1,15 +1,16 @@
 import type { ClienteOverride, ClientesBundle } from '../types';
 
 const DB_NAME = 'web-generator-db';
-const DB_VERSION = 1;
-const STORE_NAME = 'estado';
+const DB_VERSION = 2;
+const STORE_ESTADO = 'estado';
+const STORE_OVERRIDES = 'overrides_item';
 
 const LS_BUNDLE = 'webgen-projects-v1';
 const LS_OVERRIDES = 'webgen-overrides-v1';
 const LS_URL = 'webgen-url-v1';
 const LS_BACKUP = 'webgen-last-backup-v1';
 
-export type ClaveAlmacen = 'bundle' | 'overrides' | 'urlBase' | 'ultimoBackup';
+export type ClaveAlmacen = 'bundle' | 'urlBase' | 'ultimoBackup';
 
 export interface EstadoPersistido {
   bundle: ClientesBundle;
@@ -43,8 +44,11 @@ function abrirDb(): Promise<IDBDatabase> {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME);
+      if (!db.objectStoreNames.contains(STORE_ESTADO)) {
+        db.createObjectStore(STORE_ESTADO);
+      }
+      if (!db.objectStoreNames.contains(STORE_OVERRIDES)) {
+        db.createObjectStore(STORE_OVERRIDES);
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -56,23 +60,93 @@ function abrirDb(): Promise<IDBDatabase> {
   return dbPromise;
 }
 
-async function idbGet<T>(clave: ClaveAlmacen): Promise<T | undefined> {
+async function idbGet<T>(clave: string): Promise<T | undefined> {
   const db = await abrirDb();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readonly');
-    const store = tx.objectStore(STORE_NAME);
+    const tx = db.transaction(STORE_ESTADO, 'readonly');
+    const store = tx.objectStore(STORE_ESTADO);
     const req = store.get(clave);
     req.onsuccess = () => resolve(req.result as T | undefined);
     req.onerror = () => reject(req.error);
   });
 }
 
-async function idbSet<T>(clave: ClaveAlmacen, valor: T): Promise<void> {
+async function idbSet<T>(clave: string, valor: T): Promise<void> {
   const db = await abrirDb();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    store.put(valor, clave);
+    const tx = db.transaction(STORE_ESTADO, 'readwrite');
+    tx.objectStore(STORE_ESTADO).put(valor, clave);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbDeleteEstado(clave: string): Promise<void> {
+  const db = await abrirDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_ESTADO, 'readwrite');
+    tx.objectStore(STORE_ESTADO).delete(clave);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbGetAllOverrides(): Promise<Record<string, ClienteOverride>> {
+  const db = await abrirDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_OVERRIDES, 'readonly');
+    const store = tx.objectStore(STORE_OVERRIDES);
+    const keysReq = store.getAllKeys();
+    const valsReq = store.getAll();
+    let keys: IDBValidKey[] = [];
+    let vals: ClienteOverride[] = [];
+
+    keysReq.onsuccess = () => {
+      keys = keysReq.result;
+    };
+    valsReq.onsuccess = () => {
+      vals = valsReq.result as ClienteOverride[];
+    };
+    tx.oncomplete = () => {
+      const map: Record<string, ClienteOverride> = {};
+      for (let i = 0; i < keys.length; i++) {
+        map[String(keys[i])] = vals[i];
+      }
+      resolve(map);
+    };
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbPutOverride(id: string, ov: ClienteOverride): Promise<void> {
+  const db = await abrirDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_OVERRIDES, 'readwrite');
+    tx.objectStore(STORE_OVERRIDES).put(ov, id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbDeleteOverride(id: string): Promise<void> {
+  const db = await abrirDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_OVERRIDES, 'readwrite');
+    tx.objectStore(STORE_OVERRIDES).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbReplaceAllOverrides(map: Record<string, ClienteOverride>): Promise<void> {
+  const db = await abrirDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_OVERRIDES, 'readwrite');
+    const store = tx.objectStore(STORE_OVERRIDES);
+    store.clear();
+    for (const [id, ov] of Object.entries(map)) {
+      store.put(ov, id);
+    }
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
@@ -88,15 +162,24 @@ function leerLocalJson<T>(clave: string): T | undefined {
   }
 }
 
+function guardarOverridesLocal(map: Record<string, ClienteOverride>): void {
+  try {
+    localStorage.setItem(LS_OVERRIDES, JSON.stringify(map));
+  } catch {
+    // Límite alcanzado en fallback localStorage
+  }
+}
+
 export async function cargarEstadoInicial(
   fallbackBundle: ClientesBundle,
   fallbackUrl: string,
 ): Promise<EstadoPersistido> {
   if (soportaIndexedDB()) {
     try {
-      const [idbBundle, idbOverrides, idbUrl, idbBackup] = await Promise.all([
+      const [idbBundle, legacyIdbOverrides, itemsOverrides, idbUrl, idbBackup] = await Promise.all([
         idbGet<ClientesBundle>('bundle'),
         idbGet<Record<string, ClienteOverride>>('overrides'),
+        idbGetAllOverrides(),
         idbGet<string>('urlBase'),
         idbGet<string>('ultimoBackup'),
       ]);
@@ -104,7 +187,7 @@ export async function cargarEstadoInicial(
       // Migración automática desde localStorage si IndexedDB aún está vacío
       const lsBundle = idbBundle === undefined ? leerLocalJson<ClientesBundle>(LS_BUNDLE) : undefined;
       const lsOverrides =
-        idbOverrides === undefined
+        Object.keys(itemsOverrides).length === 0 && legacyIdbOverrides === undefined
           ? leerLocalJson<Record<string, ClienteOverride>>(LS_OVERRIDES)
           : undefined;
       let lsUrl: string | undefined;
@@ -117,14 +200,22 @@ export async function cargarEstadoInicial(
       }
 
       const bundleFinal = idbBundle ?? lsBundle ?? fallbackBundle;
-      const overridesFinal = idbOverrides ?? lsOverrides ?? {};
       const urlFinal = idbUrl ?? lsUrl ?? fallbackUrl;
       const backupFinal = idbBackup ?? lsBackup ?? '';
+
+      let overridesFinal = itemsOverrides;
+      if (Object.keys(itemsOverrides).length === 0 && (legacyIdbOverrides || lsOverrides)) {
+        // Migración v1 (objeto monolítico) -> v2 (un registro por proyecto en overrides_item)
+        overridesFinal = legacyIdbOverrides ?? lsOverrides ?? {};
+        await idbReplaceAllOverrides(overridesFinal);
+        if (legacyIdbOverrides !== undefined) {
+          await idbDeleteEstado('overrides');
+        }
+      }
 
       if (lsBundle !== undefined || lsOverrides !== undefined || lsUrl !== undefined) {
         await Promise.all([
           idbSet('bundle', bundleFinal),
-          idbSet('overrides', overridesFinal),
           idbSet('urlBase', urlFinal),
           idbSet('ultimoBackup', backupFinal),
         ]);
@@ -185,7 +276,6 @@ export async function guardarValor<T>(
   try {
     const mapaLs: Record<ClaveAlmacen, string> = {
       bundle: LS_BUNDLE,
-      overrides: LS_OVERRIDES,
       urlBase: LS_URL,
       ultimoBackup: LS_BACKUP,
     };
@@ -197,6 +287,58 @@ export async function guardarValor<T>(
   } catch {
     // Límite alcanzado en fallback localStorage
   }
+}
+
+export async function guardarOverrideSitio(
+  id: string,
+  override: ClienteOverride,
+  motor: 'indexeddb' | 'localstorage',
+  fallbackMapa?: Record<string, ClienteOverride>,
+): Promise<void> {
+  if (motor === 'indexeddb' && soportaIndexedDB()) {
+    try {
+      await idbPutOverride(id, override);
+      return;
+    } catch {
+      // Respaldo silencioso
+    }
+  }
+  if (fallbackMapa) {
+    guardarOverridesLocal(fallbackMapa);
+  }
+}
+
+export async function eliminarOverrideSitio(
+  id: string,
+  motor: 'indexeddb' | 'localstorage',
+  fallbackMapa?: Record<string, ClienteOverride>,
+): Promise<void> {
+  if (motor === 'indexeddb' && soportaIndexedDB()) {
+    try {
+      await idbDeleteOverride(id);
+      return;
+    } catch {
+      // Respaldo silencioso
+    }
+  }
+  if (fallbackMapa) {
+    guardarOverridesLocal(fallbackMapa);
+  }
+}
+
+export async function reemplazarOverridesTodos(
+  overridesMap: Record<string, ClienteOverride>,
+  motor: 'indexeddb' | 'localstorage',
+): Promise<void> {
+  if (motor === 'indexeddb' && soportaIndexedDB()) {
+    try {
+      await idbReplaceAllOverrides(overridesMap);
+      return;
+    } catch {
+      // Respaldo silencioso
+    }
+  }
+  guardarOverridesLocal(overridesMap);
 }
 
 export function construirBackupCompleto(datos: {

@@ -181,7 +181,7 @@ export function normalizarRegistros(filas = [], opciones = {}) {
   const {
     incluirHashEnSlug = true,
     sectorForzado = '',
-    campana = 'aragon-talleres',
+    campana = 'general',
     excluirConWeb = false,
   } = opciones;
 
@@ -245,7 +245,7 @@ export function normalizarRegistros(filas = [], opciones = {}) {
     slugsUsados.add(slug);
 
     const idx = clientes.length;
-    const id = `kaze-${sufijo}`;
+    const id = `web-${sufijo}`;
     const paletaId = PALETAS_ORDEN[idx % PALETAS_ORDEN.length];
     const variante = VARIANTES_ORDEN[idx % VARIANTES_ORDEN.length];
     const fotos = obtenerFotosPack(sector, subnicho, idx);
@@ -368,7 +368,7 @@ export function crearSitioManual(entrada = {}) {
     : [];
 
   return {
-    id: `kaze-${sufijo}`,
+    id: `web-${sufijo}`,
     slug,
     placeId: '',
     modo: 'demo',

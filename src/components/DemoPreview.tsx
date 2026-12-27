@@ -97,7 +97,7 @@ export function DemoPreview({
         ev.source === fullIframeRef.current?.contentWindow;
       if (!esOrigenValido) return;
       const data = ev.data;
-      if (data && data.type === 'kaze-preview-nav' && PAGINAS_VALIDAS.has(data.pagina)) {
+      if (data && data.type === 'webgen-preview-nav' && PAGINAS_VALIDAS.has(data.pagina)) {
         irAPagina(data.pagina as PaginaPreview);
       }
     }
@@ -136,7 +136,7 @@ export function DemoPreview({
 
   function subirArriba() {
     const target = pantallaCompleta ? fullIframeRef.current : iframeRef.current;
-    target?.contentWindow?.postMessage({ type: 'kaze-preview-scroll-top' }, '*');
+    target?.contentWindow?.postMessage({ type: 'webgen-preview-scroll-top' }, '*');
   }
 
   function recargar() {

@@ -23,7 +23,7 @@ const flags = Object.fromEntries(
 const incluirHashEnSlug = !flags['sin-hash'];
 const fusionar = Boolean(flags.fusionar);
 const excluirConWeb = Boolean(flags['excluir-con-web']);
-const campana = typeof flags.campana === 'string' ? flags.campana : 'aragon-talleres';
+const campana = typeof flags.campana === 'string' ? flags.campana : 'general';
 const sectorForzado = typeof flags.sector === 'string' ? flags.sector : '';
 
 const rutaEntrada = args.find((a) => !a.startsWith('--')) || path.join(DIR, 'data', 'talleres.csv');

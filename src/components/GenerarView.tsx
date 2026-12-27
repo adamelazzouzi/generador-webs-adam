@@ -332,7 +332,7 @@ export function GenerarView({
       if (parsed && parsed.sitio && parsed.sitio.identidad) {
         onCrearSitio({
           ...(parsed.sitio as Cliente),
-          id: `kaze-${Math.random().toString(16).slice(2, 6)}`,
+          id: `web-${Math.random().toString(16).slice(2, 6)}`,
           slug: `${parsed.sitio.slug}-${Math.random().toString(16).slice(2, 4)}`,
         });
         return;
@@ -352,7 +352,7 @@ export function GenerarView({
     { id: 'formulario', titulo: 'Formulario rápido', sub: 'Desde cero con presets', Icono: Plus },
     { id: 'texto', titulo: 'Texto estructurado', sub: 'Pega notas y genera', Icono: FileText },
     { id: 'lote', titulo: 'Lote CSV / Apify', sub: 'Generación masiva', Icono: FileSpreadsheet },
-    { id: 'json', titulo: 'Importar .trama.json', sub: 'Clonar o restaurar', Icono: FileCode2 },
+    { id: 'json', titulo: 'Importar .webgen.json', sub: 'Clonar o restaurar', Icono: FileCode2 },
   ];
 
   return (
@@ -832,11 +832,11 @@ export function GenerarView({
         </div>
       )}
 
-      {/* Método 4: Importar .trama.json */}
+      {/* Método 4: Importar .webgen.json */}
       {metodo === 'json' && (
         <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 space-y-4 max-w-2xl">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Importar configuración .trama.json o clientes.json</h2>
+            <h2 className="text-base font-semibold text-slate-900">Importar configuración .webgen.json (o .trama.json) y clientes.json</h2>
             <p className="text-sm text-slate-500 mt-1">
               Restaura una web exportada desde el Estudio (incluyendo textos, diseño, secciones y SEO) o importa un lote clientes.json.
             </p>

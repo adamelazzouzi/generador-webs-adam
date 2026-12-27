@@ -77,7 +77,7 @@ export function SitioAutonomoView({
     function manejarMensaje(ev: MessageEvent) {
       if (ev.source !== iframeRef.current?.contentWindow) return;
       const data = ev.data;
-      if (data && data.type === 'kaze-preview-nav' && PAGINAS_VALIDAS.has(data.pagina)) {
+      if (data && data.type === 'webgen-preview-nav' && PAGINAS_VALIDAS.has(data.pagina)) {
         const nextPagina = data.pagina as PaginaPreview;
         const nextPath = construirPathnameSitio(slug, nextPagina);
         if (window.location.pathname !== nextPath) {

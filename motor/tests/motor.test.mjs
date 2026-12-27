@@ -19,6 +19,7 @@ import {
   obtenerPaleta,
 } from '../src/lib/tema.mjs';
 import { esUrlInstagramValida, validarCliente } from '../src/lib/validar-datos.mjs';
+import { aplicarOverrideCli, aplicarOverrideCliente, esSlugReservado } from '../src/lib/override.mjs';
 import { renderPaginaInicio, renderPaginaLegal } from '../src/templates/taller.mjs';
 
 test('parseCSV maneja comillas escapadas, BOM y comas decimales', () => {
@@ -232,6 +233,76 @@ test('crearSitioManual respeta slug personalizado para rutas /web-1', () => {
     telefono: '+34 611 22 33 44',
   });
   assert.equal(sitio.slug, 'web-1');
+});
+
+test('auditarPaleta detecta acentos ilegibles sobre fondo claro', () => {
+  const paletaMala = obtenerPaleta('acero-azul', '#FACC15');
+  const chequeos = auditarPaleta(paletaMala);
+  const sobreFondo = chequeos.find((c) => c.nombre.includes('Acento sobre fondo'));
+  assert.ok(sobreFondo);
+  assert.equal(sobreFondo.cumpleAA, false);
+});
+
+test('override.mjs unifica slugs reservados y overrides planos/CLI', () => {
+  assert.equal(esSlugReservado('sw.js'), true);
+  assert.equal(esSlugReservado('manifest.webmanifest'), true);
+  assert.equal(esSlugReservado('shared'), true);
+  assert.equal(esSlugReservado('mi-cliente'), false);
+
+  const base = crearSitioManual({
+    nombre: 'Taller Test',
+    slug: 'taller-test',
+    municipio: 'Zaragoza',
+    telefono: '+34 976 00 11 22',
+  });
+  const plano = aplicarOverrideCliente(base, {
+    modo: 'prod',
+    override: {
+      telefono: '+34 612 34 56 78',
+      horario: 'L-V 09:00-18:00\nSáb 10:00-14:00',
+      secciones: { mostrarFaq: false },
+      contenido: { heroTitulo: 'Título editado' },
+    },
+  });
+  assert.equal(plano.contacto.esMovil, true);
+  assert.equal(plano.contacto.metodoPrincipal, 'whatsapp');
+  assert.equal(plano.contacto.whatsapp.numero, '34612345678');
+  assert.equal(plano.horario.length, 2);
+  assert.equal(plano.secciones.mostrarFaq, false);
+  assert.equal(plano.contenido.heroTitulo, 'Título editado');
+
+  const cli = aplicarOverrideCli(base, {
+    contacto: { telefono: '+34 699 88 77 66' },
+    horario: ['L-V 08:00-16:00'],
+    secciones: { mostrarProceso: false },
+    contenido: { pieLema: 'Lema CLI' },
+  });
+  assert.equal(cli.contacto.metodoPrincipal, 'whatsapp');
+  assert.equal(cli.contacto.whatsapp.numero, '34699887766');
+  assert.equal(cli.secciones.mostrarProceso, false);
+  assert.equal(cli.contenido.pieLema, 'Lema CLI');
+});
+
+test('modo prod con rutaRelativa emite canonical y og:url correctos en /<slug>/', () => {
+  const sitio = crearSitioManual({
+    nombre: 'Estudio Delta',
+    slug: 'estudio-delta',
+    municipio: 'Madrid',
+    telefono: '+34 611 22 33 44',
+  });
+  const html = renderPaginaInicio(sitio, {
+    modo: 'prod',
+    urlBase: 'https://generador-webs-adam.pages.dev',
+    rutaRelativa: '/estudio-delta/',
+  });
+  const legal = renderPaginaLegal(sitio, 'privacidad', {
+    modo: 'prod',
+    urlBase: 'https://generador-webs-adam.pages.dev',
+    rutaRelativa: '/estudio-delta/privacidad.html',
+  });
+  assert.ok(html.includes('<link rel="canonical" href="https://generador-webs-adam.pages.dev/estudio-delta/" />'));
+  assert.ok(html.includes('<meta property="og:url" content="https://generador-webs-adam.pages.dev/estudio-delta/" />'));
+  assert.ok(legal.includes('<link rel="canonical" href="https://generador-webs-adam.pages.dev/estudio-delta/privacidad.html" />'));
 });
 
 

@@ -162,6 +162,22 @@ declare module '../../motor/src/lib/normalizar.mjs' {
   export function parseTextoEstructurado(texto?: string): Cliente;
 }
 
+declare module '../../motor/src/lib/override.mjs' {
+  import type { Cliente, ClienteOverride, PaletaId, VarianteId } from './types';
+  export const SLUGS_RESERVADOS: Set<string>;
+  export function esSlugReservado(slug?: string): boolean;
+  export function aplicarOverrideCliente(
+    cliente: Cliente,
+    opciones?: {
+      modo?: 'demo' | 'prod';
+      paletaId?: PaletaId;
+      variante?: VarianteId;
+      override?: ClienteOverride;
+    },
+  ): Cliente;
+  export function aplicarOverrideCli(cliente: Cliente, ov?: Record<string, unknown>): Cliente;
+}
+
 declare module '../../motor/src/templates/taller.mjs' {
   import type { Cliente, VarianteId } from './types';
   export function renderPaginaInicio(
@@ -175,6 +191,7 @@ declare module '../../motor/src/templates/taller.mjs' {
       varianteOverride?: VarianteId;
       heroSrcOverride?: string;
       secSrcOverride?: string;
+      rutaRelativa?: string;
     },
   ): string;
   export function renderPaginaLegal(
@@ -186,6 +203,7 @@ declare module '../../motor/src/templates/taller.mjs' {
       baseAssets?: string;
       baseImagenes?: string;
       cssInline?: string;
+      rutaRelativa?: string;
     },
   ): string;
   export function renderPagina404(

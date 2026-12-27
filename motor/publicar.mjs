@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Publicador estático para Cloudflare Pages (https://<proyecto>.pages.dev/<slug>).
- * Compila sitios desde un backup de Web Generator, un .trama.json o motor/data/clientes.json
+ * Compila sitios desde un backup de Web Generator, un .webgen.json (.trama.json) o motor/data/clientes.json
  * directamente en public/<slug>/ con sus propios assets en public/<slug>/shared/.
  *
  * Uso:
@@ -13,23 +13,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderPagina404, renderPaginaInicio, renderPaginaLegal } from './src/templates/taller.mjs';
 import { slugify } from './src/lib/normalizar.mjs';
+import { aplicarOverrideCliente, esSlugReservado } from './src/lib/override.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(DIR, '..');
 const PUBLIC_DIR = path.join(RAIZ, 'public');
 const DEFAULT_URL_BASE = 'https://generador-webs-adam.pages.dev';
-
-const RESERVADOS = new Set([
-  'assets',
-  'shared',
-  'src',
-  'api',
-  'index',
-  'robots.txt',
-  'sitemap.xml',
-  '_headers',
-  '_redirects',
-]);
 
 const argsRaw = process.argv.slice(2);
 const posicional = argsRaw.find((a) => !a.startsWith('--')) || '';
@@ -67,7 +56,7 @@ if (raw && raw.bundle && Array.isArray(raw.bundle.clientes)) {
 } else if (Array.isArray(raw)) {
   clientes = raw;
 } else {
-  console.error('✗ El JSON no tiene un formato compatible (backup, clientes.json o .trama.json).');
+  console.error('✗ El JSON no tiene un formato compatible (backup, clientes.json, .webgen.json o .trama.json).');
   process.exit(1);
 }
 
@@ -81,93 +70,6 @@ if (soloSlug) {
 if (!clientes.length) {
   console.error('✗ No hay sitios que publicar en el archivo indicado.');
   process.exit(1);
-}
-
-function aplicarOverridePlano(cliente, ov) {
-  if (!ov) return cliente;
-  const horario = ov.horario
-    ? String(ov.horario)
-        .split('\n')
-        .map((l) => l.trim())
-        .filter(Boolean)
-    : cliente.horario;
-  const telefono = ov.telefono !== undefined ? String(ov.telefono).trim() : cliente.contacto.telefono;
-  const compacto = telefono.replace(/[\s\-().]+/g, '');
-  const esMovil = /^(\+34|0034)?[67]\d{8}$/.test(compacto);
-  const soloDigitos = compacto.replace(/\D/g, '');
-  const whatsappNumero = esMovil
-    ? soloDigitos.startsWith('34')
-      ? soloDigitos
-      : `34${soloDigitos.slice(-9)}`
-    : '';
-  const igUrl = ov.instagramUrl !== undefined ? String(ov.instagramUrl).trim() : cliente.contacto.instagram?.url || '';
-  const igUsuario =
-    ov.instagramUsuario !== undefined ? String(ov.instagramUsuario).trim() : cliente.contacto.instagram?.usuario || '';
-
-  return {
-    ...cliente,
-    identidad: {
-      ...cliente.identidad,
-      nombre: ov.nombre?.trim() || cliente.identidad.nombre,
-      categoria: ov.categoria?.trim() || cliente.identidad.categoria,
-    },
-    tema: {
-      ...cliente.tema,
-      paletaId: ov.paletaId || cliente.tema.paletaId,
-      variante: ov.variante || cliente.tema.variante || 'editorial',
-      tipografiaId: ov.tipografiaId || cliente.tema.tipografiaId || 'jakarta-dm',
-      estiloBorde: ov.estiloBorde || cliente.tema.estiloBorde || 'suave',
-      texturaFondo: ov.texturaFondo || cliente.tema.texturaFondo || 'atmosfera',
-      densidad: ov.densidad || cliente.tema.densidad || 'equilibrada',
-      acentoPersonalizado:
-        ov.acentoPersonalizado !== undefined
-          ? ov.acentoPersonalizado
-          : cliente.tema.acentoPersonalizado || '',
-    },
-    ubicacion: {
-      ...cliente.ubicacion,
-      municipio: ov.municipio?.trim() || cliente.ubicacion.municipio,
-      provincia: ov.provincia?.trim() || cliente.ubicacion.provincia,
-      direccion: ov.direccion !== undefined ? String(ov.direccion).trim() : cliente.ubicacion.direccion,
-      codigoPostal: ov.codigoPostal !== undefined ? String(ov.codigoPostal).trim() : cliente.ubicacion.codigoPostal,
-      urlMaps: ov.urlMaps !== undefined ? String(ov.urlMaps).trim() : cliente.ubicacion.urlMaps,
-    },
-    contacto: {
-      ...cliente.contacto,
-      telefono,
-      esMovil,
-      metodoPrincipal: esMovil ? 'whatsapp' : igUrl ? 'instagram' : 'telefono',
-      email: ov.email !== undefined ? String(ov.email).trim() : cliente.contacto.email,
-      whatsapp: {
-        ...cliente.contacto.whatsapp,
-        numero: whatsappNumero,
-      },
-      instagram: { usuario: igUsuario, url: igUrl },
-    },
-    horario,
-    contenido: ov.contenido ? { ...(cliente.contenido || {}), ...ov.contenido } : cliente.contenido,
-    secciones: ov.secciones ? { ...(cliente.secciones || {}), ...ov.secciones } : cliente.secciones,
-    legal: {
-      razonSocial: ov.razonSocial !== undefined ? String(ov.razonSocial).trim() : cliente.legal?.razonSocial || '',
-      identificadorFiscal:
-        ov.identificadorFiscal !== undefined
-          ? String(ov.identificadorFiscal).trim()
-          : cliente.legal?.identificadorFiscal || '',
-    },
-    seo: {
-      titulo: ov.seoTitulo !== undefined ? String(ov.seoTitulo).trim() : cliente.seo?.titulo || '',
-      dominio: ov.dominio !== undefined ? String(ov.dominio).trim() : cliente.seo?.dominio || '',
-      descripcion:
-        ov.seoDescripcion !== undefined && String(ov.seoDescripcion).trim()
-          ? String(ov.seoDescripcion).trim()
-          : cliente.seo?.descripcion || '',
-    },
-    assets: {
-      ...cliente.assets,
-      heroFile: ov.heroFile || cliente.assets?.heroFile || 'mecanica.jpg',
-      secundariaFile: ov.secundariaFile || cliente.assets?.secundariaFile || 'recepcion.jpg',
-    },
-  };
 }
 
 function escribirDataUrl(dataUrl, destino) {
@@ -187,8 +89,8 @@ let publicados = 0;
 for (const base of clientes) {
   const ov = overridesMap[base.id];
   const slugCrudo = slugify(base.slug || base.identidad?.nombre || 'sitio');
-  const slug = !slugCrudo || RESERVADOS.has(slugCrudo) ? `sitio-${slugCrudo || 'web'}` : slugCrudo;
-  const preparado = { ...aplicarOverridePlano(base, ov), slug };
+  const slug = !slugCrudo || esSlugReservado(slugCrudo) ? `sitio-${slugCrudo || 'web'}` : slugCrudo;
+  const preparado = { ...aplicarOverrideCliente(base, { modo: 'prod', override: ov }), slug };
 
   const dirSitio = path.join(PUBLIC_DIR, slug);
   const dirShared = path.join(dirSitio, 'shared');
@@ -234,18 +136,21 @@ for (const base of clientes) {
     baseImagenes: `${baseAssets}/imagenes`,
   };
 
-  fs.writeFileSync(path.join(dirSitio, 'index.html'), renderPaginaInicio(sitioFinal, renderOpts));
+  fs.writeFileSync(
+    path.join(dirSitio, 'index.html'),
+    renderPaginaInicio(sitioFinal, { ...renderOpts, rutaRelativa: `/${slug}/` }),
+  );
   fs.writeFileSync(
     path.join(dirSitio, 'aviso-legal.html'),
-    renderPaginaLegal(sitioFinal, 'aviso-legal', renderOpts),
+    renderPaginaLegal(sitioFinal, 'aviso-legal', { ...renderOpts, rutaRelativa: `/${slug}/aviso-legal.html` }),
   );
   fs.writeFileSync(
     path.join(dirSitio, 'privacidad.html'),
-    renderPaginaLegal(sitioFinal, 'privacidad', renderOpts),
+    renderPaginaLegal(sitioFinal, 'privacidad', { ...renderOpts, rutaRelativa: `/${slug}/privacidad.html` }),
   );
   fs.writeFileSync(
     path.join(dirSitio, 'cookies.html'),
-    renderPaginaLegal(sitioFinal, 'cookies', renderOpts),
+    renderPaginaLegal(sitioFinal, 'cookies', { ...renderOpts, rutaRelativa: `/${slug}/cookies.html` }),
   );
   fs.writeFileSync(path.join(dirSitio, '404.html'), renderPagina404(sitioFinal, { baseAssets }));
 

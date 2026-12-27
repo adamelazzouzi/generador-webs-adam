@@ -106,15 +106,15 @@ export const auditarPaleta = auditarPaletaRaw as unknown as (
 export { esHexValido, ratioContraste };
 
 export const IMAGENES_SUBNICHO: Record<Subnicho, string> = {
-  mecanica: '/src/assets/images/taller_mecanica_hero_1798356422221.jpg',
-  'chapa-pintura': '/src/assets/images/taller_chapa_hero_1798356422546.jpg',
-  motos: '/src/assets/images/taller_motos_hero_1798356422817.jpg',
-  camiones: '/src/assets/images/taller_camiones_hero_1798356422401.jpg',
-  peluqueria: '/src/assets/images/peluqueria_hero_1798358603446.jpg',
-  barberia: '/src/assets/images/peluqueria_hero_1798358603446.jpg',
-  estetica: '/src/assets/images/peluqueria_detalle_1798358604384.jpg',
-  reformas: '/src/assets/images/reformas_hero_1798358604433.jpg',
-  fontaneria: '/src/assets/images/reformas_detalle_1798358604948.jpg',
-  electricidad: '/src/assets/images/reformas_hero_1798358604433.jpg',
-  general: '/src/assets/images/reformas_hero_1798358604433.jpg',
+  mecanica: '/shared/imagenes/mecanica.jpg',
+  'chapa-pintura': '/shared/imagenes/chapa-pintura.jpg',
+  motos: '/shared/imagenes/motos.jpg',
+  camiones: '/shared/imagenes/camiones.jpg',
+  peluqueria: '/shared/imagenes/peluqueria.jpg',
+  barberia: '/shared/imagenes/peluqueria.jpg',
+  estetica: '/shared/imagenes/peluqueria-detalle.jpg',
+  reformas: '/shared/imagenes/reformas.jpg',
+  fontaneria: '/shared/imagenes/reformas-detalle.jpg',
+  electricidad: '/shared/imagenes/reformas.jpg',
+  general: '/shared/imagenes/reformas.jpg',
 };

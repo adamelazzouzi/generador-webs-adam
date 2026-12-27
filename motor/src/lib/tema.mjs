@@ -320,6 +320,8 @@ export function auditarPaleta(paleta) {
     { nombre: 'Texto sobre primario (footer)', fg: paleta.textoSobrePrimario, bg: paleta.primario, minimo: 4.5 },
     { nombre: 'Texto sobre acento (CTA)', fg: paleta.textoSobreAcento, bg: paleta.acento, minimo: 4.5 },
     { nombre: 'Texto sobre acento hover', fg: paleta.textoSobreAcento, bg: paleta.acentoHover, minimo: 4.5 },
+    { nombre: 'Acento sobre fondo (etiquetas)', fg: paleta.acento, bg: paleta.fondo, minimo: 4.5 },
+    { nombre: 'Acento sobre superficie (iconos/enlaces)', fg: paleta.acento, bg: paleta.superficie, minimo: 4.5 },
   ];
   return pares.map((p) => {
     const ratio = Number(ratioContraste(p.fg, p.bg).toFixed(2));

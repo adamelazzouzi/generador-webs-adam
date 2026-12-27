@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validarCliente } from './src/lib/validar-datos.mjs';
+import { aplicarOverrideCli } from './src/lib/override.mjs';
 import { renderPagina404, renderPaginaInicio, renderPaginaLegal } from './src/templates/taller.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -59,16 +60,7 @@ function aplicarOverride(cliente) {
   const rutaOverride = path.join(DIR, 'overrides', `${cliente.id}.json`);
   if (!fs.existsSync(rutaOverride)) return cliente;
   const ov = JSON.parse(fs.readFileSync(rutaOverride, 'utf8'));
-  return {
-    ...cliente,
-    ...ov,
-    identidad: { ...cliente.identidad, ...(ov.identidad || {}) },
-    ubicacion: { ...cliente.ubicacion, ...(ov.ubicacion || {}) },
-    contacto: { ...cliente.contacto, ...(ov.contacto || {}) },
-    legal: { ...cliente.legal, ...(ov.legal || {}) },
-    seo: { ...cliente.seo, ...(ov.seo || {}) },
-    tema: { ...cliente.tema, ...(ov.tema || {}) },
-  };
+  return aplicarOverrideCli(cliente, ov);
 }
 
 let generados = 0;
