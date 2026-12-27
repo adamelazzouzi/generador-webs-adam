@@ -15,10 +15,10 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
         manifest: {
           id: '/',
-          name: 'Web Generator — Estudio Estático',
+          name: 'WebGen Beta — Generador de webs',
           short_name: 'WebGen',
           description:
-            'Estudio y motor estático agnóstico para crear, personalizar, auditar y publicar webs rápidas.',
+            'App Beta instalable para explorar 10 webs de ejemplo, crear la tuya y editar diseños y colores en directo.',
           lang: 'es',
           theme_color: '#0F172A',
           background_color: '#F8FAFC',

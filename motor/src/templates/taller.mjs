@@ -1,9 +1,9 @@
 /**
- * Motor de plantillas v5 — Agnóstico, modular y de alto impacto visual.
+ * Motor de plantillas modular para sitios estáticos.
  * 4 arquitecturas estructurales distintas:
  *   editorial | taller-directo (Dossier) | bento-tecnico (Bento oscuro) | impacto-split (Portada full)
- * Soporta 10 paletas (incluyendo dark mode), 6 pares tipográficos, 3 radios de borde,
- * texturas de fondo, densidad, métricas, testimonios, CTA final y pie multi-columna.
+ * Soporta 10 paletas (claras y oscuras), 6 pares tipográficos, 3 radios de borde,
+ * texturas de fondo, densidad, métricas, testimonios, CTA final y pie en columnas.
  */
 import { obtenerContenidoPack, obtenerPack } from '../packs/index.mjs';
 import { escaparHtml, generarJsonLd, generarMetaHead } from '../lib/seo.mjs';
@@ -43,18 +43,18 @@ function iconoFab(metodo) {
 const TESTIMONIOS_AGNOSTICOS = [
   {
     autor: 'Lucía Fernández',
-    rol: 'Clienta recurrente',
-    texto: 'Trato cercano desde el primer mensaje, claridad absoluta en cada detalle y resultados puntuales.',
+    rol: 'Clienta habitual',
+    texto: 'Me atendieron rápido, me explicaron el precio antes de empezar y cumplieron la hora que me dieron.',
   },
   {
     autor: 'Carlos Mendoza',
-    rol: 'Proyecto reciente',
-    texto: 'Lo que más se agradece es la comunicación directa y la seriedad con los plazos acordados.',
+    rol: 'Encargo reciente',
+    texto: 'Muy serios con los plazos. Se agradece hablar directamente con la persona que hace el trabajo.',
   },
   {
     autor: 'Sofía Navarro',
-    rol: 'Recomendación verificada',
-    texto: 'Cuidaron todo con mucho criterio y nos lo pusieron muy fácil de principio a fin.',
+    rol: 'Reseña de ejemplo',
+    texto: 'Trato cercano y trabajo limpio. Volvería sin pensarlo y ya se lo he recomendado a gente de casa.',
   },
 ];
 
@@ -80,6 +80,19 @@ function resolverContenido(cliente, pack, contenidoPack, notaFormateada, resenas
     Array.isArray(custom.testimonios) && custom.testimonios.length > 0
       ? custom.testimonios.filter((t) => t?.texto?.trim())
       : TESTIMONIOS_AGNOSTICOS;
+  const tarifasDefault = Array.isArray(pack.tarifas) ? pack.tarifas : [];
+  const tarifas =
+    Array.isArray(custom.tarifas) && custom.tarifas.length > 0
+      ? custom.tarifas.filter((t) => t?.titulo?.trim())
+      : tarifasDefault;
+  const galeriaDefault = [
+    { archivo: cliente.assets?.heroFile || 'reformas.jpg', pie: cliente.identidad.categoria || cliente.identidad.nombre },
+    { archivo: cliente.assets?.secundariaFile || 'recepcion.jpg', pie: 'Atención cercana y detalle en cada trabajo' },
+  ];
+  const galeria =
+    Array.isArray(custom.galeria) && custom.galeria.length > 0
+      ? custom.galeria.filter((g) => g?.pie?.trim() || g?.archivo?.trim())
+      : galeriaDefault;
 
   const metricasDefault = [
     {
@@ -130,27 +143,37 @@ function resolverContenido(cliente, pack, contenidoPack, notaFormateada, resenas
     serviciosTitulo: custom.serviciosTitulo?.trim() || 'Qué hacemos',
     serviciosSubtitulo:
       custom.serviciosSubtitulo?.trim() ||
-      'Soluciones claras, bien ejecutadas y adaptadas a lo que necesitas.',
+      'Estos son los trabajos y servicios que hacemos habitualmente.',
     servicios,
+    tarifasTitulo: custom.tarifasTitulo?.trim() || 'Precios orientativos',
+    tarifasSubtitulo:
+      custom.tarifasSubtitulo?.trim() ||
+      'Precios de referencia para que te hagas una idea antes de llamar.',
+    tarifas,
+    galeriaTitulo: custom.galeriaTitulo?.trim() || 'Fotos y trabajos',
+    galeriaSubtitulo:
+      custom.galeriaSubtitulo?.trim() ||
+      'Un vistazo al local y a parte de lo que hacemos.',
+    galeria,
     procesoTitulo: custom.procesoTitulo?.trim() || 'Cómo trabajamos',
     procesoSubtitulo:
       custom.procesoSubtitulo?.trim() ||
-      'Un flujo directo en tres pasos para avanzar rápido y sin fricciones.',
+      'Tres pasos sencillos desde que nos escribes hasta que terminamos.',
     pasos,
-    testimoniosTitulo: custom.testimoniosTitulo?.trim() || 'Lo que dicen quienes ya confían',
+    testimoniosTitulo: custom.testimoniosTitulo?.trim() || 'Lo que dicen nuestros clientes',
     testimonios,
     faqTitulo: custom.faqTitulo?.trim() || 'Preguntas frecuentes',
     faqs,
-    ctaFinalTitulo: custom.ctaFinalTitulo?.trim() || `¿Empezamos con ${cliente.identidad.nombre}?`,
+    ctaFinalTitulo: custom.ctaFinalTitulo?.trim() || `¿Hablamos con ${cliente.identidad.nombre}?`,
     ctaFinalSubtitulo:
       custom.ctaFinalSubtitulo?.trim() ||
-      'Cuéntanos qué necesitas y te respondemos con claridad y sin compromiso.',
+      'Cuéntanos qué necesitas y te respondemos en cuanto podamos.',
     ctaFinalBoton: custom.ctaFinalBoton?.trim() || custom.ctaPrincipal?.trim() || cliente.contacto.textoBoton,
     contactoTitulo: custom.contactoTitulo?.trim() || 'Contacto directo',
     contactoTexto: custom.contactoTexto?.trim() || pack.contactoCabecera,
     pieLema:
       custom.pieLema?.trim() ||
-      `${cliente.identidad.categoria}${cliente.ubicacion.municipio ? ` en ${cliente.ubicacion.municipio}` : ''}. Atención directa y trabajo cuidado.`,
+      `${cliente.identidad.categoria}${cliente.ubicacion.municipio ? ` en ${cliente.ubicacion.municipio}` : ''}. Trato directo.`,
   };
 }
 
@@ -160,6 +183,8 @@ function resolverSecciones(cliente) {
     franja: s.mostrarFranja !== false,
     sobre: s.mostrarSobre !== false,
     servicios: s.mostrarServicios !== false,
+    tarifas: s.mostrarTarifas === true,
+    galeria: s.mostrarGaleria === true,
     proceso: s.mostrarProceso !== false,
     testimonios: s.mostrarTestimonios === true,
     faq: s.mostrarFaq !== false,
@@ -168,6 +193,71 @@ function resolverSecciones(cliente) {
     flotante:
       s.mostrarFlotante !== undefined ? s.mostrarFlotante : cliente.contacto?.mostrarFlotante !== false,
   };
+}
+
+function renderSeccionTarifas(titulo, subtitulo, tarifas, contacto, attrsExterno, ctaTexto) {
+  if (!tarifas.length) return '';
+  return `<section id="tarifas" class="seccion seccion-alt" data-revelar>
+    <div class="contenedor">
+      <div class="seccion-cabecera">
+        <p class="eyebrow">Opciones</p>
+        <h2>${escaparHtml(titulo)}</h2>
+        <p>${escaparHtml(subtitulo)}</p>
+      </div>
+      <div class="tarifas-grid">
+        ${tarifas
+          .map(
+            (t) => `<article class="tarifa-card${t.destacado ? ' tarifa-destacada' : ''}">
+          <div>
+            ${t.destacado ? '<span class="tarifa-etiqueta">Recomendado</span>' : ''}
+            <h3>${escaparHtml(t.titulo)}</h3>
+            <div class="tarifa-precio">${escaparHtml(t.precio || '')}</div>
+            ${t.periodo ? `<div class="tarifa-periodo">${escaparHtml(t.periodo)}</div>` : ''}
+            ${t.desc ? `<p class="tarifa-desc">${escaparHtml(t.desc)}</p>` : ''}
+            ${
+              Array.isArray(t.features) && t.features.length > 0
+                ? `<ul class="tarifa-lista">
+              ${t.features.filter(Boolean).map((f) => `<li><span aria-hidden="true">→</span><span>${escaparHtml(f)}</span></li>`).join('\n              ')}
+            </ul>`
+                : ''
+            }
+          </div>
+          <a href="${escaparHtml(contacto.href)}" class="btn ${t.destacado ? 'btn-primario' : 'btn-secundario'} tarifa-btn"${attrsExterno}>${escaparHtml(ctaTexto)}</a>
+        </article>`,
+          )
+          .join('\n        ')}
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderSeccionGaleria(titulo, subtitulo, galeria, baseImagenes, rutaHero, rutaSec, heroFile, secFile) {
+  if (!galeria.length) return '';
+  const items = galeria.map((g, i) => {
+    const archivo = g.archivo || (i % 2 === 0 ? heroFile : secFile);
+    const src = archivo === heroFile ? rutaHero : archivo === secFile ? rutaSec : `${baseImagenes}/${archivo}`;
+    return { src, pie: g.pie || '' };
+  });
+  const colsClass = items.length >= 3 ? ' galeria-tres' : '';
+  return `<section id="galeria" class="seccion seccion-clara" data-revelar>
+    <div class="contenedor">
+      <div class="seccion-cabecera">
+        <p class="eyebrow">Galería</p>
+        <h2>${escaparHtml(titulo)}</h2>
+        <p>${escaparHtml(subtitulo)}</p>
+      </div>
+      <div class="galeria-doble${colsClass}">
+        ${items
+          .map(
+            (item) => `<figure>
+          <img src="${escaparHtml(item.src)}" alt="${escaparHtml(item.pie || titulo)}" loading="lazy" />
+          ${item.pie ? `<figcaption>${escaparHtml(item.pie)}</figcaption>` : ''}
+        </figure>`,
+          )
+          .join('\n        ')}
+      </div>
+    </div>
+  </section>`;
 }
 
 function renderSeccionProceso(titulo, subtitulo, pasos) {
@@ -264,7 +354,6 @@ function renderFooter(cliente, c, sec) {
       <div class="pie-grid">
         <div>
           <div class="pie-marca">
-            <span class="marca-punto" aria-hidden="true"></span>
             <span>${escaparHtml(cliente.identidad.nombre)}</span>
           </div>
           <p class="pie-lema">${escaparHtml(c?.pieLema || cliente.identidad.categoria)}</p>
@@ -274,6 +363,8 @@ function renderFooter(cliente, c, sec) {
           <ul class="pie-lista">
             <li><a href="./">Inicio</a></li>
             ${sec?.servicios ? '<li><a href="#servicios">Servicios</a></li>' : ''}
+            ${sec?.tarifas ? '<li><a href="#tarifas">Tarifas</a></li>' : ''}
+            ${sec?.galeria ? '<li><a href="#galeria">Galería</a></li>' : ''}
             ${sec?.testimonios ? '<li><a href="#opiniones">Opiniones</a></li>' : ''}
             ${sec?.faq ? '<li><a href="#faq">Dudas</a></li>' : ''}
             ${sec?.contacto ? '<li><a href="#contacto">Contacto</a></li>' : ''}
@@ -379,24 +470,6 @@ export function renderPaginaInicio(cliente, opciones = {}) {
       <div class="contenedor hero-directo-grid">
         <div class="hero-directo-media">
           <img src="${escaparHtml(rutaHero)}" alt="${escaparHtml(cliente.identidad.nombre)}" loading="eager" />
-          ${
-            c.metricas[0]
-              ? `<div class="hero-directo-sello">
-            <div>
-              <div class="sello-valor">${escaparHtml(c.metricas[0].valor)}</div>
-              <div class="sello-etiqueta">${escaparHtml(c.metricas[0].etiqueta)}</div>
-            </div>
-            ${
-              c.metricas[1]
-                ? `<div>
-              <div class="sello-valor">${escaparHtml(c.metricas[1].valor)}</div>
-              <div class="sello-etiqueta">${escaparHtml(c.metricas[1].etiqueta)}</div>
-            </div>`
-                : ''
-            }
-          </div>`
-              : ''
-          }
         </div>
         <div class="hero-directo-ficha">
           <div>
@@ -456,7 +529,7 @@ export function renderPaginaInicio(cliente, opciones = {}) {
           </figure>
           <figure>
             <img src="${escaparHtml(rutaSec)}" alt="Detalle de ${escaparHtml(cliente.identidad.nombre)}" loading="lazy" />
-            <figcaption>Atención cuidada de principio a fin</figcaption>
+            <figcaption>Así trabajamos en el día a día</figcaption>
           </figure>
         </div>
       </div>
@@ -659,68 +732,24 @@ export function renderPaginaInicio(cliente, opciones = {}) {
       : '';
   }
 
-  return `<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  ${headMeta}
-  ${linkFuentesGoogle(tipografia)}
-  ${styleBlock}
-  <script type="application/ld+json">${jsonLd}</script>
-</head>
-<body>
-  <div class="progreso-scroll" aria-hidden="true"></div>
-  ${modo === 'demo' ? `<div class="aviso-demo">Vista previa (noindex) de <strong>${escaparHtml(cliente.identidad.nombre)}</strong> — revisa textos y datos antes de publicar.</div>` : ''}
-
-  <header class="cabecera">
-    <div class="contenedor cabecera-interior">
-      <a href="./" class="marca">
-        <span class="marca-punto" aria-hidden="true"></span>
-        <span>${escaparHtml(cliente.identidad.nombre)}</span>
-      </a>
-      <nav class="nav" aria-label="Navegación principal">
-        ${sec.servicios ? '<a href="#servicios">Servicios</a>' : ''}
-        ${sec.testimonios ? '<a href="#opiniones">Opiniones</a>' : ''}
-        ${sec.faq ? '<a href="#faq">Dudas</a>' : ''}
-        ${sec.contacto ? '<a href="#contacto">Contacto</a>' : ''}
-      </nav>
-      <a href="${escaparHtml(contacto.href)}" class="btn btn-primario cabecera-cta"${attrsExterno}>${escaparHtml(c.ctaPrincipal)}</a>
-      <details class="menu-movil">
-        <summary aria-label="Abrir menú de navegación">
-          <span class="icono-abrir" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-          </span>
-          <span class="icono-cerrar" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
-          </span>
-          <span>Menú</span>
-        </summary>
-        <nav class="menu-movil-panel" aria-label="Menú móvil">
-          ${sec.servicios ? '<a href="#servicios">Servicios</a>' : ''}
-          ${sec.testimonios ? '<a href="#opiniones">Opiniones</a>' : ''}
-          ${sec.faq ? '<a href="#faq">Dudas</a>' : ''}
-          ${sec.contacto ? '<a href="#contacto">Contacto</a>' : ''}
-          <a href="./aviso-legal.html">Aviso legal</a>
-          <a href="${escaparHtml(contacto.href)}" class="btn btn-primario menu-movil-cta"${attrsExterno}>${escaparHtml(c.ctaPrincipal)}</a>
-        </nav>
-      </details>
-    </div>
-  </header>
-
-  <main>
-    ${bloqueHero}
-    ${bloqueFranja}
-    ${bloqueSobreOGaleria}
-    ${bloqueServicios}
-    ${sec.proceso ? renderSeccionProceso(c.procesoTitulo, c.procesoSubtitulo, c.pasos) : ''}
-    ${sec.testimonios ? renderSeccionTestimonios(c.testimoniosTitulo, c.testimonios) : ''}
-    ${sec.faq ? renderSeccionFaq(c.faqTitulo, c.faqs) : ''}
-    ${sec.ctaFinal ? renderSeccionCtaFinal(c, contacto, attrsExterno, variante === 'impacto-split') : ''}
-
-    ${
-      sec.contacto
-        ? `<section id="contacto" class="seccion" data-revelar>
+  const bloqueTarifas = sec.tarifas
+    ? renderSeccionTarifas(c.tarifasTitulo, c.tarifasSubtitulo, c.tarifas, contacto, attrsExterno, c.ctaPrincipal)
+    : '';
+  const bloqueGaleria = sec.galeria
+    ? renderSeccionGaleria(c.galeriaTitulo, c.galeriaSubtitulo, c.galeria, baseImagenes, rutaHero, rutaSec, heroFile, secFile)
+    : '';
+  const bloqueProceso = sec.proceso
+    ? renderSeccionProceso(c.procesoTitulo, c.procesoSubtitulo, c.pasos)
+    : '';
+  const bloqueTestimonios = sec.testimonios
+    ? renderSeccionTestimonios(c.testimoniosTitulo, c.testimonios)
+    : '';
+  const bloqueFaq = sec.faq ? renderSeccionFaq(c.faqTitulo, c.faqs) : '';
+  const bloqueCtaFinal = sec.ctaFinal
+    ? renderSeccionCtaFinal(c, contacto, attrsExterno, variante === 'impacto-split')
+    : '';
+  const bloqueContacto = sec.contacto
+    ? `<section id="contacto" class="seccion" data-revelar>
       <div class="contenedor">
         <div class="contacto-caja">
           <div>
@@ -741,8 +770,119 @@ export function renderPaginaInicio(cliente, opciones = {}) {
         </div>
       </div>
     </section>`
-        : ''
-    }
+    : '';
+
+  let seccionesMain = [];
+  if (variante === 'taller-directo') {
+    seccionesMain = [
+      bloqueHero,
+      bloqueFranja,
+      bloqueServicios,
+      bloqueGaleria || bloqueSobreOGaleria,
+      bloqueTarifas,
+      bloqueProceso,
+      bloqueContacto,
+      bloqueTestimonios,
+      bloqueFaq,
+      bloqueCtaFinal,
+    ];
+  } else if (variante === 'bento-tecnico') {
+    seccionesMain = [
+      bloqueHero,
+      bloqueFranja,
+      bloqueServicios,
+      bloqueTarifas,
+      bloqueSobreOGaleria,
+      bloqueGaleria,
+      bloqueProceso,
+      bloqueTestimonios,
+      bloqueFaq,
+      bloqueCtaFinal,
+      bloqueContacto,
+    ];
+  } else if (variante === 'impacto-split') {
+    seccionesMain = [
+      bloqueHero,
+      bloqueServicios,
+      bloqueSobreOGaleria,
+      bloqueGaleria,
+      bloqueTarifas,
+      bloqueTestimonios,
+      bloqueProceso,
+      bloqueCtaFinal,
+      bloqueFaq,
+      bloqueContacto,
+    ];
+  } else {
+    seccionesMain = [
+      bloqueHero,
+      bloqueFranja,
+      bloqueSobreOGaleria,
+      bloqueServicios,
+      bloqueGaleria,
+      bloqueTarifas,
+      bloqueProceso,
+      bloqueTestimonios,
+      bloqueFaq,
+      bloqueCtaFinal,
+      bloqueContacto,
+    ];
+  }
+
+  return `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${headMeta}
+  ${linkFuentesGoogle(tipografia)}
+  ${styleBlock}
+  <script type="application/ld+json">${jsonLd}</script>
+</head>
+<body data-variante="${escaparHtml(variante)}">
+  <div class="progreso-scroll" aria-hidden="true"></div>
+  ${modo === 'demo' ? `<div class="aviso-demo">Vista previa (noindex) de <strong>${escaparHtml(cliente.identidad.nombre)}</strong> — revisa textos y datos antes de publicar.</div>` : ''}
+
+  <header class="cabecera">
+    <div class="contenedor cabecera-interior">
+      <a href="./" class="marca">
+        <span>${escaparHtml(cliente.identidad.nombre)}</span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        ${sec.servicios ? '<a href="#servicios">Servicios</a>' : ''}
+        ${sec.tarifas ? '<a href="#tarifas">Tarifas</a>' : ''}
+        ${sec.galeria ? '<a href="#galeria">Galería</a>' : ''}
+        ${sec.testimonios ? '<a href="#opiniones">Opiniones</a>' : ''}
+        ${sec.faq ? '<a href="#faq">Dudas</a>' : ''}
+        ${sec.contacto ? '<a href="#contacto">Contacto</a>' : ''}
+      </nav>
+      <a href="${escaparHtml(contacto.href)}" class="btn btn-primario cabecera-cta"${attrsExterno}>${escaparHtml(c.ctaPrincipal)}</a>
+      <details class="menu-movil">
+        <summary aria-label="Abrir menú de navegación">
+          <span class="icono-abrir" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </span>
+          <span class="icono-cerrar" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+          </span>
+          <span>Menú</span>
+        </summary>
+        <nav class="menu-movil-panel" aria-label="Menú móvil">
+          ${sec.servicios ? '<a href="#servicios">Servicios</a>' : ''}
+          ${sec.tarifas ? '<a href="#tarifas">Tarifas</a>' : ''}
+          ${sec.galeria ? '<a href="#galeria">Galería</a>' : ''}
+          ${sec.testimonios ? '<a href="#opiniones">Opiniones</a>' : ''}
+          ${sec.faq ? '<a href="#faq">Dudas</a>' : ''}
+          ${sec.contacto ? '<a href="#contacto">Contacto</a>' : ''}
+          <a href="./aviso-legal.html">Aviso legal</a>
+          <a href="${escaparHtml(contacto.href)}" class="btn btn-primario menu-movil-cta"${attrsExterno}>${escaparHtml(c.ctaPrincipal)}</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main>
+    ${seccionesMain.filter(Boolean).join('\n    ')}
   </main>
 
   ${renderFooter(cliente, c, sec)}
@@ -804,7 +944,6 @@ export function renderPaginaLegal(cliente, tipo, opciones = {}) {
   <header class="cabecera">
     <div class="contenedor cabecera-interior cabecera-legal">
       <a href="./" class="marca">
-        <span class="marca-punto" aria-hidden="true"></span>
         <span>${escaparHtml(cliente.identidad.nombre)}</span>
       </a>
       <a href="./" class="btn btn-secundario">Volver al inicio</a>
@@ -842,7 +981,6 @@ export function renderPagina404(cliente, opciones = {}) {
   <header class="cabecera">
     <div class="contenedor cabecera-interior cabecera-legal">
       <span class="marca">
-        <span class="marca-punto" aria-hidden="true"></span>
         <span>${escaparHtml(nombre)}</span>
       </span>
       ${cliente ? '<a href="./" class="btn btn-secundario">Volver al inicio</a>' : ''}

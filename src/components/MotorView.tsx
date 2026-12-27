@@ -1,5 +1,5 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
-import { Check, ChevronDown, Database, Download, FileJson, Globe, Terminal, Upload } from 'lucide-react';
+import { BookOpen, Check, Database, Download, FileJson, Smartphone, Upload } from 'lucide-react';
 import {
   ETIQUETAS_VARIANTE,
   type Cliente,
@@ -7,11 +7,11 @@ import {
   type ClientesBundle,
   type VarianteId,
 } from '../types';
-import { PALETAS, TIPOGRAFIAS, auditarPaleta } from '../lib/tema';
+import { PALETAS, auditarPaleta } from '../lib/tema';
+import { EJEMPLOS_DEMO } from '../data/ejemplosDemo';
 import {
   crearSitioManualEnNavegador,
   generarZipDemosEnNavegador,
-  generarZipPublicacionPages,
 } from '../lib/motorBridge';
 import {
   calcularTamanoAlmacen,
@@ -34,13 +34,15 @@ interface MotorViewProps {
   onAbrirEstudio: (id: string) => void;
   onRestaurarBackup: (backup: BackupCompleto) => void;
   onBackupExportado: (fechaIso: string) => void;
+  onAbrirTutorial: () => void;
+  onAbrirBienvenidaMovil: () => void;
 }
 
 const VARIANTES: Array<{ id: VarianteId; desc: string }> = [
-  { id: 'editorial', desc: 'Titular editorial panorámico, foto enmarcada y retícula de revista.' },
-  { id: 'taller-directo', desc: 'Hero dividido con tarjeta de datos flotante sobre la fotografía.' },
-  { id: 'bento-tecnico', desc: 'Hero de alto contraste con retícula blueprint y bento oscuro destacado.' },
-  { id: 'impacto-split', desc: 'Portada fotográfica a ancho completo con cinta de métricas inferior.' },
+  { id: 'editorial', desc: 'Titular amplio arriba, foto panorámica y servicios en lista limpia.' },
+  { id: 'taller-directo', desc: 'Foto y ficha de contacto lado a lado, pensado para llamar o escribir rápido.' },
+  { id: 'bento-tecnico', desc: 'Portada oscura con rejilla y bloque principal destacado en el centro.' },
+  { id: 'impacto-split', desc: 'Foto a ancho completo con texto superpuesto y franja de datos debajo.' },
 ];
 
 export function MotorView({
@@ -52,6 +54,8 @@ export function MotorView({
   onAbrirEstudio,
   onRestaurarBackup,
   onBackupExportado,
+  onAbrirTutorial,
+  onAbrirBienvenidaMovil,
 }: MotorViewProps) {
   const { esMovil, esEscritorio } = useViewport();
   const [varianteMovil, setVarianteMovil] = useState<VarianteId>('editorial');
@@ -65,19 +69,20 @@ export function MotorView({
     () =>
       muestraGuardada ||
       crearSitioManualEnNavegador({
-        nombre: 'Vista de ejemplo',
-        sector: 'negocio',
-        categoria: 'Estudio profesional',
-        municipio: 'Madrid',
-        provincia: 'Madrid',
-        telefono: '+34 600 00 00 00',
-        email: 'hola@ejemplo.es',
-        horario: 'Lunes a viernes 09:00–18:00',
+        nombre: 'Taller Almazán',
+        sector: 'talleres',
+        categoria: 'Taller mecánico',
+        municipio: 'Zaragoza',
+        provincia: 'Zaragoza',
+        telefono: '+34 611 45 89 20',
+        email: 'cita@talleralmazan.es',
+        horario: 'Lunes a viernes 08:30–19:00',
         paletaId: 'acero-azul',
         variante: 'editorial',
       }),
     [muestraGuardada],
   );
+
   const matriz = useMemo(
     () =>
       Object.values(PALETAS).map((paleta) => ({
@@ -89,29 +94,13 @@ export function MotorView({
 
   async function descargarLoteZip() {
     setGenerandoZip(true);
-    setProgreso(`Compilando ${bundle.clientes.length} sitios...`);
+    setProgreso(`Preparando ZIP con ${bundle.clientes.length} sitios…`);
     try {
       const blob = await generarZipDemosEnNavegador(bundle.clientes, overridesMap, urlBase);
-      descargarBlob('web-generator-dist.zip', blob);
-      setProgreso(`ZIP descargado con ${bundle.clientes.length} sitios.`);
+      descargarBlob('webgen-sitios.zip', blob);
+      setProgreso(`ZIP descargado (${bundle.clientes.length} sitios).`);
     } catch (e) {
-      setProgreso(e instanceof Error ? e.message : 'Error generando el archivo ZIP.');
-    } finally {
-      setGenerandoZip(false);
-    }
-  }
-
-  async function descargarPaquetePublicPages() {
-    setGenerandoZip(true);
-    setProgreso(`Preparando public/<slug>/ para ${bundle.clientes.length} sitios...`);
-    try {
-      const blob = await generarZipPublicacionPages(bundle.clientes, overridesMap, urlBase);
-      descargarBlob('public-cloudflare-pages.zip', blob);
-      setProgreso(
-        `Paquete public/ listo (${bundle.clientes.length} ${bundle.clientes.length === 1 ? 'web' : 'webs'}). Descomprime la carpeta public/ en tu repo y haz push a GitHub.`,
-      );
-    } catch (e) {
-      setProgreso(e instanceof Error ? e.message : 'Error preparando el paquete public/.');
+      setProgreso(e instanceof Error ? e.message : 'No se pudo generar el ZIP.');
     } finally {
       setGenerandoZip(false);
     }
@@ -136,7 +125,7 @@ export function MotorView({
     );
     onBackupExportado(backup.exportadoEn);
     setProgreso(
-      `Copia de seguridad descargada (${bundle.clientes.length} ${bundle.clientes.length === 1 ? 'sitio' : 'sitios'}, ajustes y fotos incluidos).`,
+      `Copia descargada (${bundle.clientes.length} ${bundle.clientes.length === 1 ? 'sitio' : 'sitios'}, cambios y fotos incluidos).`,
     );
   }
 
@@ -150,12 +139,12 @@ export function MotorView({
       const parsed = parsearBackupCompleto(texto, urlBase);
       if (bundle.clientes.length === 0) {
         onRestaurarBackup(parsed);
-        setProgreso(`Copia restaurada: ${parsed.bundle.clientes.length} sitios cargados.`);
+        setProgreso(`Copia restaurada (${parsed.bundle.clientes.length} sitios).`);
       } else {
         setBackupPendiente(parsed);
       }
     } catch (err) {
-      setErrorBackup(err instanceof Error ? err.message : 'No se pudo leer el backup.');
+      setErrorBackup(err instanceof Error ? err.message : 'No se pudo leer la copia.');
     }
   }
 
@@ -167,188 +156,173 @@ export function MotorView({
         hour: '2-digit',
         minute: '2-digit',
       })
-    : 'Aún no has descargado ninguna copia';
+    : 'Ninguna copia descargada todavía';
 
   const baseLimpia = urlBase.replace(/\/$/, '');
   const varianteActivaObj = VARIANTES.find((v) => v.id === varianteMovil) || VARIANTES[0];
 
-  const bloqueCli = (
-    <pre className="text-[11px] sm:text-xs font-mono text-slate-300 overflow-x-auto max-w-full leading-relaxed pt-2">
-{`# Publicar webs desde un backup en public/<slug>/ (dominio fijo pages.dev)
-npm run motor:publicar -- web-generator-backup.json
-
-# Ejecutar tests unitarios del motor v5
-npm run motor:test
-
-# Compilar lote aislado en motor/dist-demos/
-node motor/generar.mjs --modo=demo`}
-    </pre>
-  );
-
   return (
     <div className="space-y-6 sm:space-y-8 min-w-0">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E4E4E7] dark:border-[#26282D]">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Motor estático v5</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Galería de las 4 arquitecturas agnósticas, verificación WCAG AA de las 10 paletas y exportación por lotes.
+          <div className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA] mb-1">
+            WebGen Beta · Uso local en navegador
+          </div>
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#111315] dark:text-[#F4F5F7]">
+            Ajustes y exportación
+          </h1>
+          <p className="text-[13px] text-[#52525B] dark:text-[#A1A1AA] mt-1">
+            Guía interactiva, instalación en móvil, copias de seguridad y comparativa de estilos.
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+        <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto shrink-0">
           <button
             type="button"
             disabled={!bundle.clientes.length}
             onClick={descargarClientesJson}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] sm:min-h-0 sm:py-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 text-xs font-medium text-slate-700"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 h-[36px] rounded-md studio-btn-secondary text-[13px] font-medium cursor-pointer"
           >
             <FileJson className="w-3.5 h-3.5 shrink-0" />
-            Exportar clientes.json
+            clientes.json
           </button>
           <button
             type="button"
             disabled={generandoZip || !bundle.clientes.length}
             onClick={descargarLoteZip}
-            className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] sm:min-h-0 sm:py-2 rounded-md bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-xs font-semibold"
+            className="inline-flex items-center justify-center gap-1.5 px-4 h-[36px] rounded-md studio-btn-primary text-[13px] font-medium cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 shrink-0" />
-            {generandoZip ? 'Generando ZIP...' : `Descargar lote (${bundle.clientes.length} webs)`}
+            {generandoZip ? 'Generando…' : `Descargar ZIP (${bundle.clientes.length})`}
           </button>
         </div>
       </div>
 
       {progreso && (
-        <div className="rounded-md border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-blue-800">
+        <div className="rounded-md border border-[#E4E4E7] dark:border-[#26282D] bg-[#FFFFFF] dark:bg-[#141518] px-4 py-2.5 text-[13px] text-[#111315] dark:text-[#F4F5F7]">
           {progreso}
         </div>
       )}
 
-      {/* Dominio fijo + Publicación Cloudflare Pages */}
-      <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+      {/* Ayuda Beta y copias de seguridad */}
+      <div className="bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] rounded-lg divide-y divide-[#E4E4E7] dark:divide-[#26282D]">
+        <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="min-w-0 space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
-              Dominio fijo en Cloudflare Pages
-            </span>
-            <p className="text-sm font-mono font-medium text-slate-900 break-all">
-              {baseLimpia}/<span className="text-blue-700">&lt;slug&gt;</span>
+            <h2 className="text-[14px] font-semibold text-[#111315] dark:text-[#F4F5F7]">
+              Guía interactiva e instalación
+            </h2>
+            <p className="text-[12.5px] text-[#52525B] dark:text-[#A1A1AA] max-w-xl leading-relaxed tabular-nums">
+              {EJEMPLOS_DEMO.length} webs de ejemplo incluidas · {bundle.clientes.length} guardadas en este dispositivo. Todo funciona en el navegador sin necesidad de cuenta ni terminal.
             </p>
           </div>
-          <div className="text-xs text-slate-500">
-            4 arquitecturas · 10 paletas AA · {Object.keys(TIPOGRAFIAS).length} pares tipográficos · 4 texturas
-          </div>
-        </div>
-
-        <div className="border-t border-slate-100 pt-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Globe className="w-4 h-4 text-blue-700 shrink-0" />
-              <span>Publicar en rutas independientes (/{`<slug>`})</span>
-            </div>
-            <p className="text-xs text-slate-500 max-w-2xl">
-              En tu navegador las webs ya se abren solas en <span className="font-mono text-slate-700">{baseLimpia}/web-1</span>.
-              Para que cualquiera pueda abrirlas públicamente, descarga el paquete <strong className="text-slate-700">public/</strong> o usa{' '}
-              <span className="font-mono text-slate-700">npm run motor:publicar</span> antes de subir a GitHub.
-            </p>
-          </div>
-          <button
-            type="button"
-            disabled={generandoZip || !bundle.clientes.length}
-            onClick={descargarPaquetePublicPages}
-            className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[42px] sm:min-h-0 sm:py-2 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-45 text-white text-xs font-semibold shrink-0"
-          >
-            <Download className="w-3.5 h-3.5 shrink-0" />
-            Descargar public/ ({bundle.clientes.length})
-          </button>
-        </div>
-      </div>
-
-      {/* Almacenamiento IndexedDB + Copia de seguridad completa */}
-      <section className="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Database className="w-4 h-4 text-blue-700 shrink-0" />
-              <span>Copia de seguridad y almacenamiento</span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Guardado automático en <strong className="text-slate-700">{motorAlmacen === 'indexeddb' ? 'IndexedDB' : 'localStorage'}</strong> ·{' '}
-              <span className="font-mono tabular-nums">{formatearTamanoBytes(tamanoBytes)}</span> usados · Última copia: {fechaUltimoBackup}
-            </p>
-          </div>
-
           <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto shrink-0">
             <button
               type="button"
-              disabled={!bundle.clientes.length}
-              onClick={exportarBackup}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[42px] sm:min-h-0 sm:py-2 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-45 text-white text-xs font-semibold"
+              onClick={onAbrirTutorial}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-[36px] rounded-md studio-btn-secondary text-[12.5px] font-medium cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 shrink-0" />
-              Descargar backup (.json)
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              Repetir tutorial
             </button>
-            <label className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[42px] sm:min-h-0 sm:py-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer">
-              <Upload className="w-3.5 h-3.5 shrink-0" />
-              Restaurar backup
-              <input
-                type="file"
-                accept=".json,application/json"
-                onChange={seleccionarArchivoBackup}
-                className="hidden"
-              />
-            </label>
+            <button
+              type="button"
+              onClick={onAbrirBienvenidaMovil}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-[36px] rounded-md studio-btn-secondary text-[12.5px] font-medium cursor-pointer"
+            >
+              <Smartphone className="w-3.5 h-3.5 shrink-0" />
+              Cómo instalar en móvil
+            </button>
           </div>
         </div>
 
-        {errorBackup && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-            {errorBackup}
-          </div>
-        )}
+        <div className="p-4 sm:p-5 space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#111315] dark:text-[#F4F5F7]">
+                <Database className="w-4 h-4 text-[#71717A] dark:text-[#848894] shrink-0" />
+                <span>Copia de seguridad local</span>
+              </div>
+              <p className="text-[12px] text-[#52525B] dark:text-[#A1A1AA] tabular-nums">
+                {motorAlmacen === 'indexeddb' ? 'IndexedDB' : 'localStorage'} ·{' '}
+                <span className="font-mono">{formatearTamanoBytes(tamanoBytes)}</span> usados · Última copia: {fechaUltimoBackup}
+              </p>
+            </div>
 
-        {backupPendiente && (
-          <div className="rounded-md border border-amber-200 bg-amber-50 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <span className="text-amber-900">
-              El backup contiene <strong>{backupPendiente.bundle.clientes.length} sitios</strong> y sus ajustes/fotos. ¿Reemplazar tu biblioteca actual?
-            </span>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto shrink-0">
               <button
                 type="button"
-                onClick={() => {
-                  onRestaurarBackup(backupPendiente);
-                  setBackupPendiente(null);
-                }}
-                className="px-3 min-h-[38px] rounded-md bg-amber-700 hover:bg-amber-800 text-white font-semibold"
+                disabled={!bundle.clientes.length}
+                onClick={exportarBackup}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 h-[36px] rounded-md studio-btn-primary text-[12px] font-medium cursor-pointer"
               >
-                Reemplazar todo
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                Guardar copia (.json)
               </button>
-              <button
-                type="button"
-                onClick={() => setBackupPendiente(null)}
-                className="px-3 min-h-[38px] rounded-md border border-amber-300 bg-white text-amber-900 font-medium"
-              >
-                Cancelar
-              </button>
+              <label className="inline-flex items-center justify-center gap-1.5 px-3.5 h-[36px] rounded-md studio-btn-secondary text-[12px] font-medium cursor-pointer">
+                <Upload className="w-3.5 h-3.5 shrink-0" />
+                Restaurar copia
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={seleccionarArchivoBackup}
+                  className="hidden"
+                />
+              </label>
             </div>
           </div>
-        )}
-      </section>
 
-      {/* Galería comparativa: 1 vista con pestañas en móvil/tablet (ligera y rápida), 2x2 en escritorio */}
+          {errorBackup && (
+            <div className="rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3 py-2 text-[12px] text-red-700 dark:text-red-200">
+              {errorBackup}
+            </div>
+          )}
+
+          {backupPendiente && (
+            <div className="rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12px]">
+              <span className="text-amber-900 dark:text-amber-200">
+                La copia tiene <strong>{backupPendiente.bundle.clientes.length} sitios</strong> con sus cambios y fotos. ¿Sustituir los actuales?
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRestaurarBackup(backupPendiente);
+                    setBackupPendiente(null);
+                  }}
+                  className="px-3 h-[32px] rounded-md bg-amber-700 hover:bg-amber-800 text-white font-medium cursor-pointer"
+                >
+                  Sustituir todo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBackupPendiente(null)}
+                  className="px-3 h-[32px] rounded-md studio-btn-secondary font-medium cursor-pointer"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Comparativa de los 4 diseños */}
       {muestra && (
         <section className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-slate-900">Comparativa de los 4 layouts</h2>
+            <h2 className="text-[15px] font-semibold text-[#111315] dark:text-[#F4F5F7]">
+              Los cuatro diseños lado a lado
+            </h2>
             {muestraGuardada ? (
               <button
                 type="button"
                 onClick={() => onAbrirEstudio(muestraGuardada.id)}
-                className="text-xs font-medium text-blue-700 hover:underline self-start sm:self-auto"
+                className="text-[12px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline self-start sm:self-auto cursor-pointer"
               >
-                Personalizar «{muestraGuardada.identidad.nombre}» en Estudio
+                Abrir «{muestraGuardada.identidad.nombre}» en Estudio
               </button>
             ) : (
-              <span className="text-xs text-slate-500">
-                Mostrando vista de muestra (sin guardar en Proyectos)
+              <span className="text-[12px] text-[#71717A] dark:text-[#848894]">
+                Vista de ejemplo (sin guardar)
               </span>
             )}
           </div>
@@ -356,12 +330,15 @@ node motor/generar.mjs --modo=demo`}
           {esEscritorio ? (
             <div className="grid grid-cols-2 gap-4">
               {VARIANTES.map(({ id, desc }) => (
-                <div key={id} className="bg-white border border-slate-200 rounded-lg p-3 space-y-2.5 min-w-0">
-                  <div className="flex items-center justify-between gap-2 px-1">
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-semibold text-slate-900">{ETIQUETAS_VARIANTE[id]}</h3>
-                      <p className="text-xs text-slate-500">{desc}</p>
-                    </div>
+                <div
+                  key={id}
+                  className="bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] rounded-lg p-3 space-y-2.5 min-w-0"
+                >
+                  <div className="px-1">
+                    <h3 className="text-[13px] font-semibold text-[#111315] dark:text-[#F4F5F7]">
+                      {ETIQUETAS_VARIANTE[id]}
+                    </h3>
+                    <p className="text-[12px] text-[#52525B] dark:text-[#A1A1AA]">{desc}</p>
                   </div>
                   <DemoPreview
                     cliente={muestra}
@@ -371,30 +348,32 @@ node motor/generar.mjs --modo=demo`}
                     modo="demo"
                     dispositivo="escritorio"
                     urlBase={baseLimpia}
-                    altoClassName="h-[360px]"
+                    altoClassName="h-[340px]"
                   />
                 </div>
               ))}
             </div>
           ) : (
-            <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-3 min-w-0">
+            <div className="bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] rounded-lg p-3 space-y-3 min-w-0">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {VARIANTES.map(({ id }) => (
                   <button
                     key={id}
                     type="button"
                     onClick={() => setVarianteMovil(id)}
-                    className={`min-h-[40px] px-2.5 rounded-md border text-xs font-medium transition-colors ${
+                    className={`h-[34px] px-2 rounded-md border text-[12px] font-medium transition-colors ${
                       varianteMovil === id
-                        ? 'border-blue-700 bg-blue-50 text-blue-800 font-semibold'
-                        : 'border-slate-200 bg-slate-50 text-slate-600'
+                        ? 'border-[#111315] dark:border-[#F4F5F7] bg-[#111315] dark:bg-[#F4F5F7] text-[#FFFFFF] dark:text-[#111315]'
+                        : 'border-[#E4E4E7] dark:border-[#26282D] bg-[#FAFAFA] dark:bg-[#1C1E22] text-[#52525B] dark:text-[#A1A1AA]'
                     }`}
                   >
                     {ETIQUETAS_VARIANTE[id]}
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-slate-500 px-0.5">{varianteActivaObj.desc}</p>
+              <p className="text-[12px] text-[#52525B] dark:text-[#A1A1AA] px-0.5">
+                {varianteActivaObj.desc}
+              </p>
               <DemoPreview
                 cliente={muestra}
                 pagina="inicio"
@@ -412,42 +391,52 @@ node motor/generar.mjs --modo=demo`}
         </section>
       )}
 
-      {/* Matriz WCAG AA */}
+      {/* Contraste WCAG AA */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">Verificación WCAG AA de las 10 paletas</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4">
+        <h2 className="text-[15px] font-semibold text-[#111315] dark:text-[#F4F5F7]">
+          Contraste verificado de las 10 paletas
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
           {matriz.map(({ paleta, pares }) => (
-            <div key={paleta.id} className="bg-white border border-slate-200 rounded-lg p-4 space-y-3 min-w-0">
+            <div
+              key={paleta.id}
+              className="bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] rounded-lg p-4 space-y-3 min-w-0"
+            >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-slate-900 truncate">
+                <span className="text-[13px] font-semibold text-[#111315] dark:text-[#F4F5F7] truncate">
                   {paleta.nombre}
                   {paleta.esOscura && (
-                    <span className="ml-2 text-[11px] font-normal text-slate-400">Oscura</span>
+                    <span className="ml-2 text-[11px] font-normal text-[#71717A] dark:text-[#848894]">
+                      Oscura
+                    </span>
                   )}
                 </span>
                 <div className="flex gap-1 shrink-0">
                   <span
-                    className="w-4 h-4 rounded-sm border border-black/10"
+                    className="w-3.5 h-3.5 rounded-xs border border-black/15 dark:border-white/20"
                     style={{ backgroundColor: paleta.primario }}
                     title="Primario"
                   />
                   <span
-                    className="w-4 h-4 rounded-sm border border-black/10"
+                    className="w-3.5 h-3.5 rounded-xs border border-black/15 dark:border-white/20"
                     style={{ backgroundColor: paleta.acento }}
                     title="Acento"
                   />
                   <span
-                    className="w-4 h-4 rounded-sm border border-black/10"
+                    className="w-3.5 h-3.5 rounded-xs border border-black/15 dark:border-white/20"
                     style={{ backgroundColor: paleta.fondo }}
                     title="Fondo"
                   />
                 </div>
               </div>
-              <ul className="space-y-1.5 text-xs">
+              <ul className="space-y-1 text-[12px]">
                 {pares.map((par) => (
-                  <li key={par.nombre} className="flex items-center justify-between text-slate-600">
+                  <li
+                    key={par.nombre}
+                    className="flex items-center justify-between text-[#52525B] dark:text-[#A1A1AA]"
+                  >
                     <span className="truncate pr-2">{par.nombre}</span>
-                    <span className="inline-flex items-center gap-1 font-mono tabular-nums text-emerald-700 font-medium shrink-0">
+                    <span className="inline-flex items-center gap-1 font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-medium shrink-0">
                       <Check className="w-3 h-3" />
                       {par.ratio}:1
                     </span>
@@ -458,28 +447,6 @@ node motor/generar.mjs --modo=demo`}
           ))}
         </div>
       </section>
-
-      {/* Comandos CLI: desplegable compacto en móvil, visible directamente en escritorio */}
-      {esMovil ? (
-        <details className="bg-slate-900 text-slate-100 rounded-lg p-4 min-w-0 group">
-          <summary className="flex items-center justify-between gap-2 text-sm font-semibold cursor-pointer list-none">
-            <span className="inline-flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-slate-400 shrink-0" />
-              Comandos CLI para ordenador
-            </span>
-            <ChevronDown className="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" />
-          </summary>
-          {bloqueCli}
-        </details>
-      ) : (
-        <section className="bg-slate-900 text-slate-100 rounded-lg p-5 space-y-1 min-w-0">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <Terminal className="w-4 h-4 text-slate-400 shrink-0" />
-            CLI local sin dependencias (Node 18+)
-          </div>
-          {bloqueCli}
-        </section>
-      )}
     </div>
   );
 }

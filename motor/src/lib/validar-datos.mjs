@@ -4,7 +4,7 @@
 
 const METODOS_VALIDOS = new Set(['whatsapp', 'telefono', 'instagram']);
 const VARIANTES_VALIDAS = new Set(['editorial', 'taller-directo', 'bento-tecnico', 'impacto-split']);
-const SECTORES_VALIDOS = new Set(['talleres', 'peluqueria', 'reformas', 'negocio']);
+const SECTORES_VALIDOS = new Set(['talleres', 'peluqueria', 'reformas', 'negocio', 'hosteleria', 'salud']);
 
 const HUELLAS_DEMO = [
   'tu cabello, tu identidad',

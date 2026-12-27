@@ -1,5 +1,5 @@
 /**
- * Sistema de diseño v5: 10 paletas WCAG AA (claras, cálidas y dark mode),
+ * Sistema de diseño: 10 paletas WCAG AA (claras, cálidas y oscuras),
  * 6 pares tipográficos, 3 radios de borde, texturas de fondo, densidad
  * y color de acento personalizado con contraste automático WCAG.
  * Cero dependencias. Node 18+ ESM isomórfico.
@@ -203,16 +203,16 @@ export const TIPOGRAFIAS = {
   },
   'space-inter': {
     id: 'space-inter',
-    nombre: 'Space Grotesk + Inter',
-    descripcion: 'Digital, precisa y contemporánea',
-    titulo: "'Space Grotesk', system-ui, -apple-system, sans-serif",
-    cuerpo: "'Inter', system-ui, -apple-system, sans-serif",
-    googleQuery: 'family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700',
+    nombre: 'Bricolage + DM Sans',
+    descripcion: 'Moderna, legible y con carácter propio',
+    titulo: "'Bricolage Grotesque', system-ui, -apple-system, sans-serif",
+    cuerpo: "'DM Sans', system-ui, -apple-system, sans-serif",
+    googleQuery: 'family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600;700',
   },
   'syne-dm': {
     id: 'syne-dm',
     nombre: 'Syne + DM Sans',
-    descripcion: 'Creativa, expresiva y de alto impacto',
+    descripcion: 'Expresiva, geométrica y llamativa',
     titulo: "'Syne', system-ui, -apple-system, sans-serif",
     cuerpo: "'DM Sans', system-ui, -apple-system, sans-serif",
     googleQuery: 'family=DM+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800',

@@ -1,10 +1,9 @@
-/* Web Generator v5 — Estilos agnósticos y full responsive (320px–1600px+)
- * 4 arquitecturas estructurales distintas:
- *   1. editorial       — Magazine hero, tipografía protagonista, índices limpios
- *   2. taller-directo  — Dossier split con ficha y tarjeta flotante sobre foto
- *   3. bento-tecnico   — Bloque oscuro arquitectónico con retícula bento asimétrica
- *   4. impacto-split   — Portada full-bleed cinematográfica + banda CTA de acento
- * Soporta 10 paletas (incluidas oscuras), 6 tipografías, 3 radios, texturas y densidad.
+/* Web Generator — Estilos base y 4 arquitecturas responsive (320px–1600px+)
+ *   1. editorial       — Portada tipográfica, índices con líneas finas
+ *   2. taller-directo  — Ficha lateral con fotografía limpia sin superposiciones
+ *   3. bento-tecnico   — Bloque oscuro estructurado y retícula asimétrica
+ *   4. impacto-split   — Portada a sangre con degradado de lectura y banda CTA
+ * Soporta 10 paletas (claras y oscuras), 6 tipografías, 3 radios, texturas y densidad.
  */
 *, *::before, *::after { box-sizing: border-box; }
 html {
@@ -102,23 +101,15 @@ a { color: inherit; }
 }
 .marca {
   font-family: var(--fuente-titulo, 'Plus Jakarta Sans', system-ui, sans-serif);
-  font-weight: 800;
-  font-size: 1.08rem;
+  font-weight: 700;
+  font-size: 1.06rem;
   letter-spacing: -0.025em;
   line-height: 1.15;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
   min-width: 0;
   white-space: nowrap;
-  flex-shrink: 0;
-}
-.marca-punto {
-  width: 9px;
-  height: 9px;
-  border-radius: var(--radio-btn, 6px);
-  background: var(--acento);
   flex-shrink: 0;
 }
 .nav {
@@ -237,25 +228,14 @@ a { color: inherit; }
 .btn:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .cabecera-cta { flex-shrink: 0; white-space: nowrap; min-height: 40px; padding: 0.55rem 1.05rem; font-size: 0.875rem; }
 
-/* Etiqueta editorial con línea (sin pill soup) */
+/* Etiqueta de sección limpia sin guiones decorativos ni mayúsculas forzadas */
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
   color: var(--acento);
-  margin: 0 0 1rem;
-}
-.eyebrow::before {
-  content: '';
-  width: 24px;
-  height: 2px;
-  background: var(--acento);
-  display: inline-block;
-  flex-shrink: 0;
+  margin: 0 0 0.75rem;
 }
 
 .hero-titulo {
@@ -286,6 +266,7 @@ a { color: inherit; }
 .sobre-grid > *,
 .servicios-grid > *,
 .servicios-bento > *,
+.tarifas-grid > *,
 .galeria-doble > *,
 .proceso-grid > *,
 .testimonios-grid > *,
@@ -306,8 +287,6 @@ a { color: inherit; }
   margin-bottom: clamp(2rem, 4vw, 3rem);
 }
 .hero-editorial-aside {
-  border-left: 2px solid var(--acento);
-  padding-left: 1.35rem;
   padding-bottom: 0.25rem;
 }
 .hero-editorial-aside .hero-subtitulo { margin-bottom: 1.35rem; }
@@ -316,7 +295,7 @@ a { color: inherit; }
   border-radius: var(--radio, 12px);
   overflow: hidden;
   border: 1px solid var(--borde);
-  box-shadow: 0 24px 60px color-mix(in srgb, var(--primario) 14%, transparent);
+  background: var(--superficie-alt);
 }
 .hero-editorial-visual img {
   width: 100%;
@@ -325,15 +304,15 @@ a { color: inherit; }
   display: block;
 }
 
-/* ---------- ARQUITECTURA 2: DOSSIER (Split con tarjeta flotante) ---------- */
+/* ---------- ARQUITECTURA 2: DOSSIER (Split limpio sin superposiciones) ---------- */
 .hero-directo {
   padding: clamp(2.25rem, 5vw, 4rem) 0;
   border-bottom: 1px solid var(--borde);
 }
 .hero-directo-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.92fr);
-  gap: 1.75rem;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.96fr);
+  gap: 1.5rem;
   align-items: stretch;
 }
 .hero-directo-media {
@@ -341,7 +320,8 @@ a { color: inherit; }
   border-radius: var(--radio, 12px);
   overflow: hidden;
   border: 1px solid var(--borde);
-  min-height: 430px;
+  background: var(--superficie-alt);
+  min-height: 420px;
 }
 .hero-directo-media img {
   width: 100%;
@@ -349,46 +329,15 @@ a { color: inherit; }
   object-fit: cover;
   display: block;
 }
-.hero-directo-sello {
-  position: absolute;
-  left: 1.15rem;
-  right: 1.15rem;
-  bottom: 1.15rem;
-  padding: 1rem 1.2rem;
-  border-radius: var(--radio-sm, 8px);
-  background: color-mix(in srgb, var(--primario) 82%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-}
-.sello-valor {
-  font-family: var(--fuente-titulo, 'Plus Jakarta Sans', sans-serif);
-  font-size: 1.3rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-.sello-etiqueta {
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.8);
-}
 .hero-directo-ficha {
   background: var(--superficie);
   border: 1px solid var(--borde);
-  border-top: 3px solid var(--acento);
   border-radius: var(--radio, 12px);
   padding: clamp(1.5rem, 3vw, 2.35rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 1.5rem;
-  box-shadow: 0 16px 40px color-mix(in srgb, var(--primario) 8%, transparent);
 }
 .hero-titulo-directo {
   font-size: clamp(1.75rem, 3.3vw, 2.65rem);
@@ -432,10 +381,9 @@ a { color: inherit; }
   gap: 3rem;
   align-items: center;
 }
-.hero-bento .eyebrow { color: color-mix(in srgb, var(--acento) 80%, #FFFFFF); }
-.hero-bento .eyebrow::before { background: var(--acento); }
+.hero-bento .eyebrow { color: color-mix(in srgb, var(--acento) 82%, #FFFFFF); }
 .hero-bento .hero-subtitulo {
-  color: color-mix(in srgb, var(--texto-sobre-primario) 78%, transparent);
+  color: color-mix(in srgb, var(--texto-sobre-primario) 80%, transparent);
 }
 .hero-visual { margin: 0; position: relative; }
 .hero-imagen {
@@ -486,9 +434,8 @@ a { color: inherit; }
   max-width: 720px;
   color: #FFFFFF;
 }
-.hero-impacto-contenido .eyebrow { color: color-mix(in srgb, var(--acento) 55%, #FFFFFF); }
-.hero-impacto-contenido .eyebrow::before { background: var(--acento); }
-.hero-impacto-contenido .hero-subtitulo { color: rgba(255, 255, 255, 0.88); }
+.hero-impacto-contenido .eyebrow { color: color-mix(in srgb, var(--acento) 65%, #FFFFFF); }
+.hero-impacto-contenido .hero-subtitulo { color: rgba(255, 255, 255, 0.9); }
 .hero-impacto-cinta {
   position: relative;
   z-index: 1;
@@ -513,8 +460,14 @@ a { color: inherit; }
   gap: 1.5rem;
 }
 .dato-item {
-  padding-left: 1rem;
-  border-left: 2px solid color-mix(in srgb, var(--acento) 65%, transparent);
+  min-width: 0;
+}
+.dato-item + .dato-item {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--borde);
+}
+.hero-impacto-cinta .dato-item + .dato-item {
+  border-left-color: rgba(255, 255, 255, 0.16);
 }
 .dato-valor {
   font-family: var(--fuente-titulo, 'Plus Jakarta Sans', system-ui, sans-serif);
@@ -575,9 +528,9 @@ a { color: inherit; }
   aspect-ratio: 4 / 3;
   object-fit: cover;
   display: block;
-  transition: transform 420ms ease;
+  transition: transform 200ms ease;
 }
-.sobre-media:hover .sobre-imagen { transform: scale(1.03); }
+.sobre-media:hover .sobre-imagen { transform: scale(1.02); }
 .sobre-texto h2 {
   font-size: clamp(1.6rem, 3vw, 2.35rem);
   font-weight: 800;
@@ -618,27 +571,12 @@ a { color: inherit; }
   border-radius: var(--radio-sm, 8px);
   padding: clamp(1.35rem, 2.4vw, 1.9rem);
   position: relative;
-  overflow: hidden;
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-}
-.servicio-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--acento);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 220ms ease;
+  transition: transform 180ms ease, border-color 180ms ease;
 }
 .servicio-card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--acento) 45%, var(--borde));
-  box-shadow: 0 14px 32px color-mix(in srgb, var(--primario) 8%, transparent);
+  border-color: color-mix(in srgb, var(--acento) 50%, var(--borde));
 }
-.servicio-card:hover::before { transform: scaleX(1); }
 .servicio-num {
   font-family: var(--fuente-titulo, 'Plus Jakarta Sans', sans-serif);
   font-size: 0.8rem;
@@ -655,18 +593,17 @@ a { color: inherit; }
 .servicios-lista { border-top: 1px solid var(--borde); }
 .servicio-fila {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.35fr);
+  grid-template-columns: 68px minmax(0, 1fr) minmax(0, 1.35fr);
   gap: 1.5rem;
-  padding: 1.65rem 0.75rem;
+  padding: 1.55rem 0.5rem;
   border-bottom: 1px solid var(--borde);
   align-items: baseline;
-  transition: background-color 160ms ease, padding-left 180ms ease;
+  transition: background-color 160ms ease;
 }
 .servicio-fila:hover {
   background: var(--superficie-alt);
-  padding-left: 1.15rem;
 }
-.servicio-fila h3 { font-size: 1.2rem; }
+.servicio-fila h3 { font-size: 1.18rem; }
 .servicio-fila p { margin: 0; color: var(--texto-secundario); font-size: 0.95rem; }
 
 /* Servicios — Bento asimétrico */
@@ -702,14 +639,153 @@ a { color: inherit; }
   aspect-ratio: 16 / 10;
   object-fit: cover;
   display: block;
-  transition: transform 420ms ease;
+  transition: transform 200ms ease;
 }
-.galeria-doble figure:hover img { transform: scale(1.03); }
+.galeria-doble figure:hover img { transform: scale(1.02); }
 .galeria-doble figcaption {
   padding: 0.85rem 1.05rem;
   font-size: 0.88rem;
   color: var(--texto-secundario);
   border-top: 1px solid var(--borde);
+}
+.galeria-tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Tarifas / Opciones orientativas */
+.tarifas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-grid, 1.35rem);
+  align-items: stretch;
+}
+.tarifa-card {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio, 12px);
+  padding: clamp(1.4rem, 2.5vw, 1.9rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  position: relative;
+}
+.tarifa-destacada {
+  border-color: var(--acento);
+  border-width: 1.5px;
+}
+.tarifa-etiqueta {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--acento);
+  margin-bottom: 0.5rem;
+}
+.tarifa-card h3 { font-size: 1.18rem; margin-bottom: 0.45rem; }
+.tarifa-precio {
+  font-family: var(--fuente-titulo, 'Plus Jakarta Sans', system-ui, sans-serif);
+  font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--texto);
+}
+.tarifa-periodo {
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+  margin-top: 0.25rem;
+}
+.tarifa-desc {
+  margin: 0.85rem 0 0;
+  font-size: 0.92rem;
+  color: var(--texto-secundario);
+}
+.tarifa-lista {
+  margin: 1.15rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--borde);
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  color: var(--texto);
+}
+.tarifa-lista li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.tarifa-lista li > span:first-child {
+  color: var(--acento);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.tarifa-btn { width: 100%; }
+
+/* Diferenciación arquitectónica entre las 4 variantes */
+body[data-variante="editorial"] .proceso-paso,
+body[data-variante="editorial"] .testimonio-card {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--borde);
+  border-radius: 0;
+  padding: 1.4rem 0 0.5rem;
+  box-shadow: none;
+}
+body[data-variante="editorial"] .testimonio-texto {
+  font-size: 1.04rem;
+  font-style: italic;
+}
+body[data-variante="editorial"] .cabecera {
+  background: var(--fondo);
+}
+
+body[data-variante="taller-directo"] .proceso-paso {
+  background: var(--superficie);
+  border-color: var(--borde);
+}
+body[data-variante="taller-directo"] .contacto-caja {
+  border-color: color-mix(in srgb, var(--acento) 42%, var(--borde));
+}
+
+body[data-variante="bento-tecnico"] .tarifa-destacada {
+  background: var(--primario);
+  color: var(--texto-sobre-primario);
+  border-color: var(--acento);
+}
+body[data-variante="bento-tecnico"] .tarifa-destacada .tarifa-precio,
+body[data-variante="bento-tecnico"] .tarifa-destacada .tarifa-lista {
+  color: var(--texto-sobre-primario);
+  border-top-color: color-mix(in srgb, var(--texto-sobre-primario) 18%, transparent);
+}
+body[data-variante="bento-tecnico"] .tarifa-destacada .tarifa-periodo,
+body[data-variante="bento-tecnico"] .tarifa-destacada .tarifa-desc {
+  color: color-mix(in srgb, var(--texto-sobre-primario) 78%, transparent);
+}
+body[data-variante="bento-tecnico"] .tarifa-destacada .tarifa-etiqueta {
+  color: var(--acento);
+}
+body[data-variante="bento-tecnico"] .proceso-paso {
+  background: var(--primario);
+  color: var(--texto-sobre-primario);
+  border-color: color-mix(in srgb, var(--texto-sobre-primario) 14%, transparent);
+}
+body[data-variante="bento-tecnico"] .proceso-paso p {
+  color: color-mix(in srgb, var(--texto-sobre-primario) 76%, transparent);
+}
+
+body[data-variante="impacto-split"] .seccion-cabecera {
+  margin-inline: auto;
+  text-align: center;
+}
+body[data-variante="impacto-split"] .seccion-cabecera .eyebrow {
+  justify-content: center;
+}
+body[data-variante="impacto-split"] .tarifa-card {
+  text-align: center;
+}
+body[data-variante="impacto-split"] .tarifa-lista li {
+  justify-content: center;
 }
 
 /* Proceso 3 pasos */
@@ -721,7 +797,6 @@ a { color: inherit; }
 .proceso-paso {
   background: var(--superficie);
   border: 1px solid var(--borde);
-  border-top: 3px solid var(--acento);
   border-radius: var(--radio-sm, 8px);
   padding: 1.4rem;
 }
@@ -843,7 +918,6 @@ a { color: inherit; }
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
   gap: 2.25rem;
   align-items: center;
-  box-shadow: 0 16px 40px color-mix(in srgb, var(--primario) 7%, transparent);
 }
 .contacto-texto { color: var(--texto-secundario); margin: 0.6rem 0 0; }
 .contacto-datos {
@@ -883,11 +957,10 @@ a { color: inherit; }
 }
 .pie-lema { margin: 0; opacity: 0.78; max-width: 38ch; line-height: 1.55; }
 .pie-col h3 {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  opacity: 0.62;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  opacity: 0.68;
   margin: 0 0 0.85rem;
 }
 .pie-lista {
@@ -957,6 +1030,8 @@ a { color: inherit; }
 /* ---------- TABLET ---------- */
 @media (max-width: 1024px) {
   .servicios-bento,
+  .tarifas-grid,
+  .galeria-tres,
   .testimonios-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento-destacado { grid-column: span 2; }
   .hero-directo-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 1.35rem; }
@@ -984,7 +1059,9 @@ a { color: inherit; }
   .sobre-grid,
   .servicios-grid,
   .servicios-bento,
+  .tarifas-grid,
   .galeria-doble,
+  .galeria-tres,
   .proceso-grid,
   .testimonios-grid,
   .confianza-grid,
@@ -993,17 +1070,23 @@ a { color: inherit; }
     grid-template-columns: 1fr;
     gap: 1.35rem;
   }
-  .hero-editorial-aside { border-left: none; padding-left: 0; }
   .hero-editorial-visual img { aspect-ratio: 16 / 10; }
   .hero-directo-media { min-height: 0; aspect-ratio: 4 / 3; }
-  .hero-directo-sello { display: none; }
+  .dato-item + .dato-item {
+    padding-left: 0;
+    padding-top: 1rem;
+    border-left: none;
+    border-top: 1px solid var(--borde);
+  }
+  .hero-impacto-cinta .dato-item + .dato-item {
+    border-top-color: rgba(255, 255, 255, 0.16);
+  }
   .hero-impacto { min-height: min(460px, 74svh); padding-top: 3.5rem; }
   .hero-impacto > .contenedor { padding-bottom: 2rem; }
   .hero-impacto-cinta { padding: 1rem 0; }
   .bento-destacado { grid-column: span 1; }
   .hero-visual { order: -1; }
   .servicio-fila { grid-template-columns: 1fr; gap: 0.35rem; padding: 1.25rem 0; }
-  .servicio-fila:hover { padding-left: 0; }
   .cta-final-interior { flex-direction: column; align-items: flex-start; }
   .pie { padding: 2.5rem 0 5.5rem; }
 }

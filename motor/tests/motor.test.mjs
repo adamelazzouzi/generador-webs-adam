@@ -20,6 +20,7 @@ import {
 } from '../src/lib/tema.mjs';
 import { esUrlInstagramValida, validarCliente } from '../src/lib/validar-datos.mjs';
 import { aplicarOverrideCli, aplicarOverrideCliente, esSlugReservado } from '../src/lib/override.mjs';
+import { detectarSectorYSubnicho, obtenerPack } from '../src/packs/index.mjs';
 import { renderPaginaInicio, renderPaginaLegal } from '../src/templates/taller.mjs';
 
 test('parseCSV maneja comillas escapadas, BOM y comas decimales', () => {
@@ -52,23 +53,26 @@ test('clasificarTelefono separa móviles españoles de fijos', () => {
   assert.equal(fijo.metodoPrincipal, 'telefono');
 });
 
-test('normalizarRegistros detecta multi-sector (incluido negocio) y no incluye bloque CRM', () => {
+test('normalizarRegistros detecta multi-sector (incluidos negocio y salud) y no incluye bloque CRM', () => {
   const { clientes, resumen } = normalizarRegistros(
     [
       { Nombre: 'Peluquería Brisa', Categoría: 'Peluquería', Teléfono: '+34 611 22 33 44', Puntuación: '4,9', Reseñas: '90', Municipio: 'Zaragoza', Provincia: 'Zaragoza', Url: 'https://maps/?query_place_id=P1' },
       { Nombre: 'Reformas Ebro', Categoría: 'Fontanería y reformas', Teléfono: '+34 976 11 22 33', Puntuación: '4,8', Reseñas: '50', Municipio: '', Provincia: 'Huesca', Website: 'https://ebro.es', Url: 'https://maps/?query_place_id=R1' },
       { Nombre: 'Clínica Norte', Categoría: 'Clínica dental', Teléfono: '+34 910 22 33 44', Municipio: 'Madrid', Provincia: 'Madrid', Url: 'https://maps/?query_place_id=N1' },
+      { Nombre: 'Estudio Luz', Categoría: 'Estudio de fotografía', Teléfono: '+34 622 33 44 55', Municipio: 'Barcelona', Provincia: 'Barcelona', Url: 'https://maps/?query_place_id=E1' },
     ],
     { campana: 'test-multi' },
   );
-  assert.equal(resumen.totalUnicos, 3);
+  assert.equal(resumen.totalUnicos, 4);
   assert.equal(resumen.conWebDetectados, 1);
   const pelu = clientes.find((c) => c.identidad.nombre === 'Peluquería Brisa');
   const ref = clientes.find((c) => c.identidad.nombre === 'Reformas Ebro');
   const clinica = clientes.find((c) => c.identidad.nombre === 'Clínica Norte');
+  const estudio = clientes.find((c) => c.identidad.nombre === 'Estudio Luz');
   assert.equal(pelu.identidad.sector, 'peluqueria');
   assert.equal(ref.identidad.sector, 'reformas');
-  assert.equal(clinica.identidad.sector, 'negocio');
+  assert.equal(clinica.identidad.sector, 'salud');
+  assert.equal(estudio.identidad.sector, 'negocio');
   assert.equal(ref.ubicacion.municipio, 'Huesca');
   assert.equal('crm' in pelu, false);
 });
@@ -305,4 +309,135 @@ test('modo prod con rutaRelativa emite canonical y og:url correctos en /<slug>/'
   assert.ok(legal.includes('<link rel="canonical" href="https://generador-webs-adam.pages.dev/estudio-delta/privacidad.html" />'));
 });
 
+test('las 4 arquitecturas emiten data-variante y orden estructural distinto', () => {
+  const base = crearSitioManual({
+    nombre: 'Marca Demo',
+    slug: 'marca-demo',
+    municipio: 'Valencia',
+    telefono: '+34 611 22 33 44',
+  });
+
+  const ed = renderPaginaInicio(base, { varianteOverride: 'editorial' });
+  const dir = renderPaginaInicio(base, { varianteOverride: 'taller-directo' });
+  const ben = renderPaginaInicio(base, { varianteOverride: 'bento-tecnico' });
+  const imp = renderPaginaInicio(base, { varianteOverride: 'impacto-split' });
+
+  assert.ok(ed.includes('<body data-variante="editorial">'));
+  assert.ok(ed.includes('class="servicios-lista"'));
+  assert.ok(dir.includes('<body data-variante="taller-directo">'));
+  assert.ok(dir.indexOf('id="contacto"') < dir.indexOf('id="faq"'), 'dossier debe priorizar contacto antes que FAQ');
+  assert.ok(ben.includes('<body data-variante="bento-tecnico">'));
+  assert.ok(ben.includes('bento-destacado'));
+  assert.ok(imp.includes('<body data-variante="impacto-split">'));
+  assert.ok(imp.includes('cta-final-acento'));
+});
+
+test('packs hosteleria y salud se autodetectan, validan e incluyen tarifas por defecto', () => {
+  assert.deepEqual(detectarSectorYSubnicho('Restaurante mediterráneo'), { sector: 'hosteleria', subnicho: 'restaurante' });
+  assert.deepEqual(detectarSectorYSubnicho('Cafetería de especialidad'), { sector: 'hosteleria', subnicho: 'cafeteria' });
+  assert.deepEqual(detectarSectorYSubnicho('Clínica de fisioterapia'), { sector: 'salud', subnicho: 'fisioterapia' });
+  assert.deepEqual(detectarSectorYSubnicho('Clínica dental'), { sector: 'salud', subnicho: 'dentista' });
+
+  const host = obtenerPack('hosteleria');
+  const salud = obtenerPack('salud');
+  assert.equal(host.schemaType, 'Restaurant');
+  assert.equal(salud.schemaType, 'MedicalClinic');
+  assert.ok(host.tarifas.length >= 3);
+  assert.ok(salud.tarifas.length >= 3);
+
+  const sitioRest = crearSitioManual({
+    nombre: 'Casa Bruma',
+    sector: 'hosteleria',
+    subnicho: 'restaurante',
+    municipio: 'Sevilla',
+    telefono: '+34 633 21 80 14',
+  });
+  const res = validarCliente(sitioRest, 'demo');
+  assert.equal(res.valido, true);
+});
+
+test('secciones tarifas y galeria se renderizan al activarse y se ocultan por defecto', () => {
+  const sitio = crearSitioManual({
+    nombre: 'Clínica Calma',
+    sector: 'salud',
+    subnicho: 'fisioterapia',
+    municipio: 'Málaga',
+    telefono: '+34 677 40 55 18',
+  });
+
+  const oculto = renderPaginaInicio(sitio);
+  assert.ok(!oculto.includes('id="tarifas"'));
+  assert.ok(!oculto.includes('id="galeria"'));
+
+  sitio.secciones = { mostrarTarifas: true, mostrarGaleria: true };
+  sitio.contenido = {
+    galeria: [
+      { archivo: 'salud.jpg', pie: 'Recepción luminosa' },
+      { archivo: 'salud-detalle.jpg', pie: 'Sala de valoración' },
+      { archivo: 'recepcion.jpg', pie: 'Atención cercana' },
+    ],
+  };
+  const visible = renderPaginaInicio(sitio);
+  assert.ok(visible.includes('id="tarifas"'));
+  assert.ok(visible.includes('tarifa-destacada'));
+  assert.ok(visible.includes('id="galeria"'));
+  assert.ok(visible.includes('galeria-tres'));
+  assert.ok(visible.includes('href="#tarifas"'));
+  assert.ok(visible.includes('href="#galeria"'));
+});
+
+test('meta head emite etiquetas OpenGraph y Twitter completas', () => {
+  const sitio = crearSitioManual({
+    nombre: 'Estudio Aura',
+    municipio: 'Barcelona',
+    telefono: '+34 622 31 44 90',
+  });
+  const html = renderPaginaInicio(sitio, { modo: 'prod', urlBase: 'https://ejemplo.es', rutaRelativa: '/' });
+  assert.ok(html.includes('<meta property="og:locale" content="es_ES" />'));
+  assert.ok(html.includes('<meta property="og:site_name" content="Estudio Aura" />'));
+  assert.ok(html.includes('<meta property="og:image:alt" content="Estudio Aura" />'));
+  assert.ok(html.includes('<meta name="twitter:title"'));
+  assert.ok(html.includes('<meta name="twitter:description"'));
+  assert.ok(html.includes('<meta name="twitter:image"'));
+});
+
+test('arquitecturas y packs evitan clichés visuales y frases artificiales', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile(new URL('../src/shared/estilos.css', import.meta.url), 'utf8');
+  assert.ok(!css.includes('.marca-punto'));
+  assert.ok(!css.includes('.eyebrow::before'));
+  assert.ok(!css.includes('hero-directo-sello'));
+  assert.ok(!css.includes('border-left: 4px'));
+  assert.ok(!css.includes('border-left: 2px'));
+
+  const frasesProhibidas = [
+    'sin fricciones',
+    'en segundos',
+    'alto impacto visual',
+    'servicio estrella',
+    'transformación natural',
+    'protocolos personalizados',
+    'experiencia contrastada',
+    'criterio profesional',
+    'sin sorpresas',
+  ];
+
+  const base = crearSitioManual({
+    nombre: 'Taller Almazán',
+    sector: 'talleres',
+    municipio: 'Zaragoza',
+    telefono: '+34 611 22 33 44',
+    tipografiaId: 'space-inter',
+  });
+  for (const variante of ['editorial', 'taller-directo', 'bento-tecnico', 'impacto-split']) {
+    const html = renderPaginaInicio(base, { varianteOverride: variante });
+    assert.ok(!html.includes('marca-punto'), `no marca-punto en ${variante}`);
+    assert.ok(!html.includes('hero-directo-sello'), `no hero-directo-sello en ${variante}`);
+    assert.ok(html.includes('Bricolage Grotesque'), `tipografía actualizada en ${variante}`);
+    const lower = html.toLowerCase();
+    for (const frase of frasesProhibidas) {
+      assert.ok(!lower.includes(frase), `frase prohibida "${frase}" en ${variante}`);
+    }
+  }
+});
 

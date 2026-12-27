@@ -1,5 +1,5 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
-import { FileCode2, FileSpreadsheet, FileText, FolderUp, Plus } from 'lucide-react';
+import { FileCode2, FileSpreadsheet, FileText, FolderUp, Plus, Shuffle } from 'lucide-react';
 import {
   ETIQUETAS_SECTOR,
   ETIQUETAS_VARIANTE,
@@ -52,98 +52,148 @@ const PRESETS: Record<
   }
 > = {
   negocio: {
-    nombre: 'Estudio Norte Digital',
-    categoria: 'Diseño y estrategia digital',
+    nombre: 'Asesoría Ronda',
+    categoria: 'Asesoría fiscal y laboral',
     municipio: 'Madrid',
     provincia: 'Madrid',
     telefono: '+34 655 18 92 40',
-    email: 'hola@estudionorte.es',
-    horario: 'Lunes a viernes 09:30–18:30',
-    variante: 'bento-tecnico',
-    paletaId: 'obsidiana-lima',
-    tipografiaId: 'space-inter',
-    texturaFondo: 'rejilla',
+    email: 'contacto@asesoriaronda.es',
+    horario: 'Lunes a viernes 09:00–18:00',
+    variante: 'editorial',
+    paletaId: 'acero-azul',
+    tipografiaId: 'jakarta-dm',
+    texturaFondo: 'lisa',
     densidad: 'equilibrada',
-    textoEjemplo: `Nombre: Estudio Norte Digital
+    textoEjemplo: `Nombre: Asesoría Ronda
 Sector: negocio
-Categoría: Diseño y estrategia digital
+Categoría: Asesoría fiscal y laboral
 Ciudad: Madrid
 Provincia: Madrid
 Teléfono: +34 655 18 92 40
-Email: hola@estudionorte.es
-Horario: Lun–Vie 09:30–18:30
-Lema: Construimos marcas, webs y sistemas digitales pensados para convertir y durar.
-Servicios: Identidad visual, Diseño web a medida, Sistemas de producto, Consultoría digital`,
+Email: contacto@asesoriaronda.es
+Horario: Lunes a viernes 09:00–18:00
+Lema: Llevamos los impuestos, nóminas y papeles de autónomos y pymes para que tú te centres en tu negocio.
+Servicios: Declaraciones fiscales, Contabilidad mensual, Nóminas y altas, Alta de autónomos`,
   },
   peluqueria: {
-    nombre: 'Brisa Studio',
-    categoria: 'Estudio creativo y estética',
-    municipio: 'Barcelona',
-    provincia: 'Barcelona',
+    nombre: 'Peluquería Soler',
+    categoria: 'Peluquería y coloración',
+    municipio: 'Valencia',
+    provincia: 'Valencia',
     telefono: '+34 622 31 44 90',
-    email: 'citas@brisastudio.es',
-    horario: 'Martes a sábado 10:00–20:00',
+    email: 'citas@peluqueriasoler.es',
+    horario: 'Martes a sábado 09:30–19:30',
     variante: 'impacto-split',
     paletaId: 'marfil-terracota',
     tipografiaId: 'fraunces-dm',
     texturaFondo: 'atmosfera',
     densidad: 'amplia',
-    textoEjemplo: `Nombre: Brisa Studio
+    textoEjemplo: `Nombre: Peluquería Soler
 Sector: peluqueria
-Categoría: Estudio creativo y estética
-Ciudad: Barcelona
+Categoría: Peluquería y coloración
+Ciudad: Valencia
+Provincia: Valencia
 Teléfono: +34 622 31 44 90
-Email: citas@brisastudio.es
-Horario: Mar–Sáb 10:00–20:00
-Lema: Dirección cuidada, sesiones sin prisas y resultados pensados para ti.
-Servicios: Asesoramiento inicial, Sesiones personalizadas, Coloración y acabado, Eventos y editorial`,
+Email: citas@peluqueriasoler.es
+Horario: Martes a sábado 09:30–19:30
+Lema: Corte, color y tratamientos con cita previa para atenderte puntual y con tiempo.
+Servicios: Corte y peinado, Mechas y color, Hidratación capilar, Recogidos para eventos`,
   },
   reformas: {
-    nombre: 'Obra y Forma',
-    categoria: 'Arquitectura y proyectos',
+    nombre: 'Reformas Navarro',
+    categoria: 'Reformas de viviendas y locales',
     municipio: 'Bilbao',
     provincia: 'Vizcaya',
     telefono: '+34 644 77 12 30',
-    email: 'hola@obrayforma.es',
+    email: 'presupuestos@reformasnavarro.es',
     horario: 'Lunes a viernes 08:30–18:30',
     variante: 'taller-directo',
     paletaId: 'piedra-oliva',
     tipografiaId: 'archivo-manrope',
     texturaFondo: 'puntos',
     densidad: 'equilibrada',
-    textoEjemplo: `Nombre: Obra y Forma
+    textoEjemplo: `Nombre: Reformas Navarro
 Sector: reformas
-Categoría: Arquitectura y proyectos
+Categoría: Reformas de viviendas y locales
 Ciudad: Bilbao
+Provincia: Vizcaya
 Teléfono: +34 644 77 12 30
-Email: hola@obrayforma.es
-Horario: Lun–Vie 08:30–18:30
-Lema: Presupuesto cerrado por partidas, ejecución limpia y plazos reales.
-Servicios: Espacios interiores, Diseño y dirección, Instalaciones completas, Rehabilitación integral`,
+Email: presupuestos@reformasnavarro.es
+Horario: Lunes a viernes 08:30–18:30
+Lema: Presupuesto por partidas antes de empezar obra, plazos realistas y limpieza al terminar cada día.
+Servicios: Baños y cocinas, Albañilería y suelos, Pintura y aislamiento, Fontanería y electricidad`,
   },
   talleres: {
-    nombre: 'Apex Lab',
-    categoria: 'Ingeniería y soporte técnico',
-    municipio: 'Valencia',
-    provincia: 'Valencia',
+    nombre: 'Taller Almazán',
+    categoria: 'Taller mecánico multimarca',
+    municipio: 'Zaragoza',
+    provincia: 'Zaragoza',
     telefono: '+34 611 45 89 20',
-    email: 'soporte@apexlab.es',
-    horario: 'Lunes a viernes 08:30–19:30',
-    variante: 'editorial',
+    email: 'cita@talleralmazan.es',
+    horario: 'Lunes a viernes 08:30–19:00',
+    variante: 'bento-tecnico',
     paletaId: 'medianoche-cian',
-    tipografiaId: 'syne-dm',
+    tipografiaId: 'space-inter',
     texturaFondo: 'rejilla',
-    densidad: 'compacta',
-    textoEjemplo: `Nombre: Apex Lab
+    densidad: 'equilibrada',
+    textoEjemplo: `Nombre: Taller Almazán
 Sector: talleres
-Categoría: Ingeniería y soporte técnico
-Ciudad: Valencia
-Provincia: Valencia
+Categoría: Taller mecánico multimarca
+Ciudad: Zaragoza
+Provincia: Zaragoza
 Teléfono: +34 611 45 89 20
-Email: soporte@apexlab.es
-Horario: Lun–Vie 08:30–19:30
-Lema: Diagnóstico preciso, presupuesto previo y entrega puntual sin sorpresas.
-Servicios: Diagnóstico técnico, Mantenimiento preventivo, Puesta a punto, Asistencia dedicada`,
+Email: cita@talleralmazan.es
+Horario: Lunes a viernes 08:30–19:00
+Lema: Revisión clara, diagnosis electrónica y aviso previo antes de cambiar cualquier pieza.
+Servicios: Revisiones y aceite, Diagnosis electrónica, Frenos y pre-ITV, Embrague y distribución`,
+  },
+  hosteleria: {
+    nombre: 'Asador La Plaza',
+    categoria: 'Restaurante y cocina a la brasa',
+    municipio: 'Sevilla',
+    provincia: 'Sevilla',
+    telefono: '+34 633 21 80 14',
+    email: 'reservas@asadorlaplaza.es',
+    horario: 'Martes a domingo 13:00–23:30',
+    variante: 'impacto-split',
+    paletaId: 'grafito-ambar',
+    tipografiaId: 'fraunces-dm',
+    texturaFondo: 'lisa',
+    densidad: 'amplia',
+    textoEjemplo: `Nombre: Asador La Plaza
+Sector: hosteleria
+Categoría: Restaurante y cocina a la brasa
+Ciudad: Sevilla
+Provincia: Sevilla
+Teléfono: +34 633 21 80 14
+Email: reservas@asadorlaplaza.es
+Horario: Martes a domingo 13:00–23:30
+Lema: Carnes a la brasa, pescado del día y raciones para compartir en el centro de Sevilla.
+Servicios: Carta de temporada, Menú del día, Mesas de grupo, Pedidos para recoger`,
+  },
+  salud: {
+    nombre: 'Fisioterapia Vidal',
+    categoria: 'Clínica de fisioterapia',
+    municipio: 'Málaga',
+    provincia: 'Málaga',
+    telefono: '+34 677 40 55 18',
+    email: 'citas@fisiovidal.es',
+    horario: 'Lunes a viernes 09:00–20:00',
+    variante: 'taller-directo',
+    paletaId: 'pizarra-esmeralda',
+    tipografiaId: 'lora-public',
+    texturaFondo: 'lisa',
+    densidad: 'equilibrada',
+    textoEjemplo: `Nombre: Fisioterapia Vidal
+Sector: salud
+Categoría: Clínica de fisioterapia
+Ciudad: Málaga
+Provincia: Málaga
+Teléfono: +34 677 40 55 18
+Email: citas@fisiovidal.es
+Horario: Lunes a viernes 09:00–20:00
+Lema: Sesiones individuales de 50 minutos, valoración inicial y ejercicios claros para hacer en casa.
+Servicios: Fisioterapia manual, Lesiones deportivas, Dolor de espalda, Bonos de sesiones`,
   },
 };
 
@@ -158,7 +208,7 @@ export function GenerarView({
   const [metodo, setMetodo] = useState<MetodoGeneracion>('formulario');
   const [panelMovil, setPanelMovil] = useState<'editor' | 'preview'>('editor');
 
-  // Método 1: Formulario rápido
+  // Formulario
   const [nombre, setNombre] = useState(PRESETS.negocio.nombre);
   const [slugCustom, setSlugCustom] = useState('');
   const [sector, setSector] = useState<SectorId>('negocio');
@@ -175,14 +225,14 @@ export function GenerarView({
   const [texturaFondo, setTexturaFondo] = useState<TexturaFondoId>(PRESETS.negocio.texturaFondo);
   const [densidad, setDensidad] = useState<DensidadId>(PRESETS.negocio.densidad);
   const [serviciosTexto, setServiciosTexto] = useState(
-    'Identidad visual, Diseño web a medida, Sistemas de producto, Consultoría digital',
+    'Declaraciones fiscales, Contabilidad mensual, Nóminas y altas, Alta de autónomos',
   );
   const [heroSubtitulo, setHeroSubtitulo] = useState('');
 
-  // Método 2: Texto estructurado
-  const [textoLibre, setTextoLibre] = useState(PRESETS.peluqueria.textoEjemplo);
+  // Texto
+  const [textoLibre, setTextoLibre] = useState(PRESETS.talleres.textoEjemplo);
 
-  // Método 3: Lote CSV / Apify JSON
+  // Lote CSV / JSON
   const [modoCarga, setModoCarga] = useState<'fusionar' | 'reemplazar'>('fusionar');
   const [campana, setCampana] = useState('lote-nuevo');
   const [sectorForzado, setSectorForzado] = useState<'' | SectorId>('');
@@ -190,7 +240,6 @@ export function GenerarView({
   const [rawBatch, setRawBatch] = useState('');
   const [nombreArchivo, setNombreArchivo] = useState('lote.csv');
 
-  // Mensajes
   const [error, setError] = useState('');
   const [okMsg, setOkMsg] = useState('');
 
@@ -201,11 +250,11 @@ export function GenerarView({
       .filter(Boolean)
       .map((titulo) => ({
         titulo,
-        desc: `Servicio especializado de ${titulo.toLowerCase()} con atención directa y resultado cuidado.`,
+        desc: `Información y presupuesto claro para ${titulo.toLowerCase()}.`,
       }));
     const slugFinal = limpiarSlug(slugCustom || nombre || 'web-1') || 'web-1';
     return crearSitioManualEnNavegador({
-      nombre: nombre || 'Nuevo Sitio Web',
+      nombre: nombre || 'Nuevo sitio',
       slug: slugFinal,
       sector,
       categoria,
@@ -244,9 +293,7 @@ export function GenerarView({
     serviciosTexto,
   ]);
 
-  const previewTexto = useMemo(() => {
-    return parseTextoEstructuradoEnNavegador(textoLibre);
-  }, [textoLibre]);
+  const previewTexto = useMemo(() => parseTextoEstructuradoEnNavegador(textoLibre), [textoLibre]);
 
   function aplicarPreset(s: SectorId) {
     const p = PRESETS[s];
@@ -268,10 +315,33 @@ export function GenerarView({
     if (servMatch) setServiciosTexto(servMatch[1]);
   }
 
+  function aplicarAleatorio() {
+    const sectores = Object.keys(PRESETS) as SectorId[];
+    const variantes: VarianteId[] = ['editorial', 'taller-directo', 'bento-tecnico', 'impacto-split'];
+    const paletas = Object.keys(PALETAS) as PaletaId[];
+    const tipografias = Object.keys(TIPOGRAFIAS) as TipografiaId[];
+    const bordes = Object.keys(ESTILOS_BORDE) as EstiloBordeId[];
+    const texturas = Object.keys(TEXTURAS_FONDO) as TexturaFondoId[];
+    const densidades = Object.keys(DENSIDADES) as DensidadId[];
+
+    const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+    const sectorNext = pick(sectores);
+    const p = PRESETS[sectorNext];
+    aplicarPreset(sectorNext);
+    setVariante(pick(variantes));
+    setPaletaId(pick(paletas));
+    setTipografiaId(pick(tipografias));
+    setEstiloBorde(pick(bordes));
+    setTexturaFondo(pick(texturas));
+    setDensidad(pick(densidades));
+    setSlugCustom(`${limpiarSlug(p.nombre)}-${Math.random().toString(16).slice(2, 5)}`);
+    setHeroSubtitulo('');
+  }
+
   function crearDesdeFormulario() {
     setError('');
     if (!nombre.trim()) {
-      setError('Escribe el nombre de la web o negocio.');
+      setError('Escribe el nombre del negocio.');
       return;
     }
     onCrearSitio(previewFormulario);
@@ -280,7 +350,7 @@ export function GenerarView({
   function crearDesdeTexto() {
     setError('');
     if (!textoLibre.trim()) {
-      setError('Pega al menos el nombre del negocio para generar la web.');
+      setError('Pega al menos el nombre del negocio.');
       return;
     }
     onCrearSitio(previewTexto);
@@ -299,11 +369,11 @@ export function GenerarView({
       if (modoCarga === 'fusionar') {
         const res = onFusionarLote(bundle);
         setOkMsg(
-          `Lote procesado: ${res.anadidos} sitios añadidos (${res.duplicadosSaltados} duplicados omitidos).`,
+          `Importados ${res.anadidos} sitios (${res.duplicadosSaltados} duplicados omitidos).`,
         );
       } else {
         onReemplazarLote(bundle);
-        setOkMsg(`Biblioteca reemplazada con ${bundle.clientes.length} sitios.`);
+        setOkMsg(`Biblioteca sustituida con ${bundle.clientes.length} sitios.`);
       }
       setRawBatch('');
     } catch (e) {
@@ -342,143 +412,163 @@ export function GenerarView({
         campana: 'importado-json',
       });
       const res = onFusionarLote(bundle);
-      setOkMsg(`JSON importado: ${res.anadidos} sitios añadidos (${res.duplicadosSaltados} duplicados omitidos).`);
+      setOkMsg(`Importados ${res.anadidos} sitios (${res.duplicadosSaltados} duplicados omitidos).`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'El archivo JSON no tiene un formato válido.');
+      setError(e instanceof Error ? e.message : 'El archivo JSON no es válido.');
     }
   }
 
-  const pestanas: Array<{ id: MetodoGeneracion; titulo: string; sub: string; Icono: typeof Plus }> = [
-    { id: 'formulario', titulo: 'Formulario rápido', sub: 'Desde cero con presets', Icono: Plus },
-    { id: 'texto', titulo: 'Texto estructurado', sub: 'Pega notas y genera', Icono: FileText },
-    { id: 'lote', titulo: 'Lote CSV / Apify', sub: 'Generación masiva', Icono: FileSpreadsheet },
-    { id: 'json', titulo: 'Importar .webgen.json', sub: 'Clonar o restaurar', Icono: FileCode2 },
+  const pestanas: Array<{ id: MetodoGeneracion; titulo: string; Icono: typeof Plus }> = [
+    { id: 'formulario', titulo: 'Formulario', Icono: Plus },
+    { id: 'texto', titulo: 'Pegar notas', Icono: FileText },
+    { id: 'lote', titulo: 'CSV / Apify', Icono: FileSpreadsheet },
+    { id: 'json', titulo: 'Importar JSON', Icono: FileCode2 },
   ];
 
   return (
-    <div className="space-y-5 sm:space-y-6 min-w-0">
-      <div className="min-w-0">
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Generar sitios web</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Crea una web completa al instante con cuatro métodos deterministas y sin depender de IA.
-        </p>
-      </div>
+    <div className="space-y-5 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#E4E4E7] dark:border-[#26282D]">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#111315] dark:text-[#F4F5F7]">
+            Generar sitio
+          </h1>
+          <p className="text-[13px] text-[#52525B] dark:text-[#A1A1AA] mt-1">
+            Elige cómo cargar los datos del negocio. Todo funciona en local desde el navegador.
+          </p>
+        </div>
 
-      {/* Selector de método */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        {pestanas.map(({ id, titulo, sub, Icono }) => {
-          const activo = metodo === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                setMetodo(id);
-                setPanelMovil('editor');
-                setError('');
-                setOkMsg('');
-              }}
-              className={`text-left p-3 sm:p-4 rounded-lg border transition-colors min-w-0 ${
-                activo
-                  ? 'border-blue-700 bg-blue-50/50 text-slate-900'
-                  : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
-              }`}
-            >
-              <Icono className={`w-4 h-4 mb-1.5 sm:mb-2 ${activo ? 'text-blue-700' : 'text-slate-400'}`} />
-              <div className="text-xs sm:text-sm font-semibold leading-snug">{titulo}</div>
-              <div className="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">{sub}</div>
-            </button>
-          );
-        })}
+        {/* Control segmentado limpio */}
+        <div className="inline-flex items-center p-0.5 rounded-md bg-[#F4F4F5] dark:bg-[#1C1E22] border border-[#E4E4E7] dark:border-[#26282D] overflow-x-auto no-scrollbar max-w-full">
+          {pestanas.map(({ id, titulo, Icono }) => {
+            const activo = metodo === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setMetodo(id);
+                  setPanelMovil('editor');
+                  setError('');
+                  setOkMsg('');
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 h-[32px] rounded text-[12px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  activo
+                    ? 'bg-[#FFFFFF] dark:bg-[#141518] text-[#111315] dark:text-[#F4F5F7] font-semibold shadow-2xs'
+                    : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#111315] dark:hover:text-[#F4F5F7] font-medium'
+                }`}
+              >
+                <Icono className="w-3.5 h-3.5 shrink-0" />
+                <span>{titulo}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {(metodo === 'formulario' || metodo === 'texto') && (
-        <div className="sticky top-14 sm:top-16 z-20 -mx-1 px-1 py-1.5 bg-slate-50/95 backdrop-blur-sm lg:hidden">
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-200/80 shadow-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setPanelMovil('editor');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={`min-h-[40px] text-xs font-semibold rounded-md transition-colors ${
-                panelMovil === 'editor' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
-              }`}
-            >
-              Datos y diseño
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPanelMovil('preview');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={`min-h-[40px] text-xs font-semibold rounded-md transition-colors ${
-                panelMovil === 'preview' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
-              }`}
-            >
-              Vista previa
-            </button>
-          </div>
+        <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-md bg-[#F4F4F5] dark:bg-[#1C1E22] border border-[#E4E4E7] dark:border-[#26282D]">
+          <button
+            type="button"
+            onClick={() => {
+              setPanelMovil('editor');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`h-[36px] text-[12px] font-medium rounded transition-colors ${
+              panelMovil === 'editor'
+                ? 'bg-[#FFFFFF] dark:bg-[#141518] text-[#111315] dark:text-[#F4F5F7] shadow-2xs font-semibold'
+                : 'text-[#52525B] dark:text-[#A1A1AA]'
+            }`}
+          >
+            Datos y diseño
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPanelMovil('preview');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`h-[36px] text-[12px] font-medium rounded transition-colors ${
+              panelMovil === 'preview'
+                ? 'bg-[#FFFFFF] dark:bg-[#141518] text-[#111315] dark:text-[#F4F5F7] shadow-2xs font-semibold'
+                : 'text-[#52525B] dark:text-[#A1A1AA]'
+            }`}
+          >
+            Vista previa
+          </button>
         </div>
       )}
 
       {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+        <div className="rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-2.5 text-[13px] text-red-700 dark:text-red-200">
           {error}
         </div>
       )}
       {okMsg && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
+        <div className="rounded-md border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-2.5 text-[13px] text-emerald-800 dark:text-emerald-200">
           {okMsg}
         </div>
       )}
 
-      {/* Método 1: Formulario rápido */}
+      {/* Método 1: Formulario */}
       {metodo === 'formulario' && (
-        <div className="grid lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <div className="grid lg:grid-cols-12 gap-5 items-start">
           <div
-            className={`lg:col-span-5 bg-white border border-slate-200 rounded-lg p-4 sm:p-5 space-y-4 min-w-0 ${
+            className={`lg:col-span-5 bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] rounded-lg p-4 sm:p-5 space-y-4 min-w-0 ${
               panelMovil === 'preview' ? 'hidden lg:block' : 'block'
             }`}
           >
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-2">
-                Preset rápido en 1 clic
-              </span>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                  Ejemplo por sector
+                </span>
+                <button
+                  type="button"
+                  onClick={aplicarAleatorio}
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
+                >
+                  <Shuffle className="w-3 h-3 shrink-0" />
+                  Mezclar estilo
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                 {(Object.keys(PRESETS) as SectorId[]).map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => aplicarPreset(s)}
-                    className={`px-3 py-1.5 rounded-md border text-xs font-medium transition-colors ${
+                    className={`px-2.5 h-[34px] rounded-md border text-[12px] font-medium transition-colors cursor-pointer truncate ${
                       sector === s
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700'
+                        ? 'border-[#111315] dark:border-[#F4F5F7] bg-[#111315] dark:bg-[#F4F5F7] text-[#FFFFFF] dark:text-[#111315]'
+                        : 'border-[#E4E4E7] dark:border-[#26282D] bg-[#FAFAFA] dark:bg-[#1C1E22] hover:border-[#D4D4D8] dark:hover:border-[#34373E] text-[#52525B] dark:text-[#A1A1AA]'
                     }`}
                   >
-                    {ETIQUETAS_SECTOR[s]}
+                    {ETIQUETAS_SECTOR[s].split(' / ')[0]}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <label className="block sm:col-span-2">
-                <span className="text-xs font-medium text-slate-600">Nombre de la web / marca</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                  Nombre del negocio
+                </span>
                 <input
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
+
               <label className="block sm:col-span-2">
-                <span className="text-xs font-medium text-slate-600">
-                  Ruta / URL pública <span className="text-slate-400 font-normal">(opcional, ej. web-1)</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                  Dirección corta <span className="text-[#71717A] dark:text-[#848894] font-normal">(opcional)</span>
                 </span>
-                <div className="mt-1 flex items-center rounded-md border border-slate-200 overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-600/20 focus-within:border-blue-600">
-                  <span className="px-2.5 py-2 text-xs font-mono text-slate-400 bg-slate-50 border-r border-slate-200 shrink-0">/</span>
+                <div className="mt-1 flex items-center rounded-md border border-[#E4E4E7] dark:border-[#26282D] overflow-hidden bg-[#FFFFFF] dark:bg-[#141518] focus-within:border-[#2563EB] dark:focus-within:border-[#60A5FA]">
+                  <span className="px-2.5 h-[36px] inline-flex items-center text-xs font-mono text-[#71717A] dark:text-[#848894] bg-[#F4F4F5] dark:bg-[#1C1E22] border-r border-[#E4E4E7] dark:border-[#26282D] shrink-0">
+                    /
+                  </span>
                   <input
                     value={slugCustom}
                     onChange={(e) =>
@@ -492,81 +582,86 @@ export function GenerarView({
                           .slice(0, 48),
                       )
                     }
-                    placeholder={limpiarSlug(nombre) || 'web-1'}
-                    className="flex-1 min-w-0 px-2.5 py-2 text-sm font-mono focus:outline-none"
+                    placeholder={limpiarSlug(nombre) || 'mi-negocio'}
+                    className="flex-1 min-w-0 h-[36px] px-2.5 text-[13px] font-mono bg-transparent text-[#111315] dark:text-[#F4F5F7] focus:outline-none"
                   />
                 </div>
-                <span className="text-[11px] font-mono text-slate-400 mt-1 block truncate">
-                  {urlPublicaSitio(urlBase, limpiarSlug(slugCustom || nombre) || 'web-1')}
+                <span className="text-[11px] font-mono text-[#71717A] dark:text-[#848894] mt-1 block truncate">
+                  {urlPublicaSitio(urlBase, limpiarSlug(slugCustom || nombre) || 'mi-negocio')}
                 </span>
               </label>
+
               <label className="block">
-                <span className="text-xs font-medium text-slate-600">Actividad / categoría</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Actividad</span>
                 <input
                   value={categoria}
                   onChange={(e) => setCategoria(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-medium text-slate-600">Ciudad</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Ciudad</span>
                 <input
                   value={municipio}
                   onChange={(e) => setMunicipio(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-medium text-slate-600">Teléfono</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Teléfono</span>
                 <input
                   value={telefono}
                   onChange={(e) => setTelefono(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-medium text-slate-600">Email</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Email</span>
                 <input
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
               <label className="block sm:col-span-2">
-                <span className="text-xs font-medium text-slate-600">Horario</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Horario</span>
                 <input
                   value={horario}
                   onChange={(e) => setHorario(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
               <label className="block sm:col-span-2">
-                <span className="text-xs font-medium text-slate-600">Lema / subtítulo (opcional)</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                  Frase de portada <span className="text-[#71717A] dark:text-[#848894] font-normal">(opcional)</span>
+                </span>
                 <input
                   value={heroSubtitulo}
                   onChange={(e) => setHeroSubtitulo(e.target.value)}
-                  placeholder="Si lo dejas vacío usa un texto automático"
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  placeholder="Si lo dejas vacío se usa el texto del sector"
+                  className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
               <label className="block sm:col-span-2">
-                <span className="text-xs font-medium text-slate-600">Servicios (separados por comas)</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                  Servicios (separados por comas)
+                </span>
                 <textarea
                   value={serviciosTexto}
                   onChange={(e) => setServiciosTexto(e.target.value)}
                   rows={2}
-                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  className="studio-input mt-1 px-3 py-2 text-[13px]"
                 />
               </label>
             </div>
 
-            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 border-t border-[#E4E4E7] dark:border-[#26282D] pt-3.5">
               <label className="block">
-                <span className="text-xs font-medium text-slate-600">Layout</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Diseño</span>
                 <select
                   value={variante}
                   onChange={(e) => setVariante(e.target.value as VarianteId)}
-                  className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.entries(ETIQUETAS_VARIANTE).map(([k, l]) => (
                     <option key={k} value={k}>
@@ -576,11 +671,11 @@ export function GenerarView({
                 </select>
               </label>
               <label className="block">
-                <span className="text-xs font-medium text-slate-600">Paleta</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Paleta</span>
                 <select
                   value={paletaId}
                   onChange={(e) => setPaletaId(e.target.value as PaletaId)}
-                  className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.values(PALETAS).map((p) => (
                     <option key={p.id} value={p.id}>
@@ -590,11 +685,11 @@ export function GenerarView({
                 </select>
               </label>
               <label className="block">
-                <span className="text-xs font-medium text-slate-600">Tipografía</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Tipografía</span>
                 <select
                   value={tipografiaId}
                   onChange={(e) => setTipografiaId(e.target.value as TipografiaId)}
-                  className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.values(TIPOGRAFIAS).map((t) => (
                     <option key={t.id} value={t.id}>
@@ -604,11 +699,11 @@ export function GenerarView({
                 </select>
               </label>
               <label className="block">
-                <span className="text-xs font-medium text-slate-600">Bordes</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Bordes</span>
                 <select
                   value={estiloBorde}
                   onChange={(e) => setEstiloBorde(e.target.value as EstiloBordeId)}
-                  className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.values(ESTILOS_BORDE).map((b) => (
                     <option key={b.id} value={b.id}>
@@ -618,11 +713,11 @@ export function GenerarView({
                 </select>
               </label>
               <label className="block">
-                <span className="text-xs font-medium text-slate-600">Textura</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Fondo</span>
                 <select
                   value={texturaFondo}
                   onChange={(e) => setTexturaFondo(e.target.value as TexturaFondoId)}
-                  className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.values(TEXTURAS_FONDO).map((tx) => (
                     <option key={tx.id} value={tx.id}>
@@ -632,11 +727,11 @@ export function GenerarView({
                 </select>
               </label>
               <label className="block">
-                <span className="text-xs font-medium text-slate-600">Densidad</span>
+                <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Espaciado</span>
                 <select
                   value={densidad}
                   onChange={(e) => setDensidad(e.target.value as DensidadId)}
-                  className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-sm"
+                  className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.values(DENSIDADES).map((d) => (
                     <option key={d.id} value={d.id}>
@@ -650,14 +745,14 @@ export function GenerarView({
             <button
               type="button"
               onClick={crearDesdeFormulario}
-              className="w-full min-h-[44px] py-2.5 px-4 rounded-md bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold"
+              className="w-full h-[40px] px-4 rounded-md studio-btn-primary text-[13px] font-medium cursor-pointer"
             >
-              Crear web y abrir en Estudio
+              Crear y abrir en Estudio
             </button>
           </div>
 
           <div
-            className={`lg:col-span-7 min-w-0 ${
+            className={`lg:col-span-7 min-w-0 studio-drafting-grid rounded-lg border border-[#E4E4E7] dark:border-[#26282D] p-2 sm:p-4 ${
               panelMovil === 'editor' ? 'hidden lg:block' : 'block'
             }`}
           >
@@ -673,24 +768,26 @@ export function GenerarView({
               mostrarDockMovil={esMovil}
               onCambiarVariante={setVariante}
               onCambiarPaleta={setPaletaId}
-              altoClassName="h-[calc(100dvh-20rem)] min-h-[380px] max-h-[700px] lg:h-[680px]"
+              altoClassName="h-[calc(100dvh-18rem)] min-h-[380px] max-h-[700px] lg:h-[670px]"
             />
           </div>
         </div>
       )}
 
-      {/* Método 2: Texto estructurado */}
+      {/* Método 2: Texto */}
       {metodo === 'texto' && (
-        <div className="grid lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <div className="grid lg:grid-cols-12 gap-5 items-start">
           <div
-            className={`lg:col-span-5 bg-white border border-slate-200 rounded-lg p-4 sm:p-5 space-y-4 min-w-0 ${
+            className={`lg:col-span-5 bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] rounded-lg p-4 sm:p-5 space-y-4 min-w-0 ${
               panelMovil === 'preview' ? 'hidden lg:block' : 'block'
             }`}
           >
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Pega notas en formato Clave: Valor</h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Reconoce Nombre, Sector, Categoría, Ciudad, Provincia, Dirección, Teléfono, Email, Horario, Lema y Servicios.
+              <h2 className="text-[14px] font-semibold text-[#111315] dark:text-[#F4F5F7]">
+                Pega notas en líneas Clave: Valor
+              </h2>
+              <p className="text-[12px] text-[#52525B] dark:text-[#A1A1AA] mt-1 leading-relaxed">
+                Lee Nombre, Sector, Categoría, Ciudad, Provincia, Dirección, Teléfono, Email, Horario, Lema y Servicios.
               </p>
             </div>
 
@@ -700,9 +797,9 @@ export function GenerarView({
                   key={s}
                   type="button"
                   onClick={() => setTextoLibre(PRESETS[s].textoEjemplo)}
-                  className="px-2.5 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs text-slate-700"
+                  className="px-2.5 h-[30px] rounded-md studio-btn-secondary text-[12px] cursor-pointer"
                 >
-                  Ejemplo {ETIQUETAS_SECTOR[s].split(' ')[0]}
+                  {ETIQUETAS_SECTOR[s].split(' / ')[0]}
                 </button>
               ))}
             </div>
@@ -711,20 +808,20 @@ export function GenerarView({
               value={textoLibre}
               onChange={(e) => setTextoLibre(e.target.value)}
               rows={13}
-              className="w-full rounded-md border border-slate-200 bg-slate-50 focus:bg-white p-3 font-mono text-xs leading-relaxed text-slate-800"
+              className="studio-input p-3 font-mono text-[12px] leading-relaxed"
             />
 
             <button
               type="button"
               onClick={crearDesdeTexto}
-              className="w-full min-h-[44px] py-2.5 px-4 rounded-md bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold"
+              className="w-full h-[40px] px-4 rounded-md studio-btn-primary text-[13px] font-medium cursor-pointer"
             >
-              Generar web desde texto y abrir en Estudio
+              Crear desde notas y abrir en Estudio
             </button>
           </div>
 
           <div
-            className={`lg:col-span-7 min-w-0 ${
+            className={`lg:col-span-7 min-w-0 studio-drafting-grid rounded-lg border border-[#E4E4E7] dark:border-[#26282D] p-2 sm:p-4 ${
               panelMovil === 'editor' ? 'hidden lg:block' : 'block'
             }`}
           >
@@ -737,44 +834,50 @@ export function GenerarView({
               dispositivo="escritorio"
               urlBase={urlBase}
               modoSimpleMovil={esMovil}
-              altoClassName="h-[calc(100dvh-16rem)] min-h-[420px] max-h-[700px] lg:h-[640px]"
+              altoClassName="h-[calc(100dvh-16rem)] min-h-[420px] max-h-[700px] lg:h-[620px]"
             />
           </div>
         </div>
       )}
 
-      {/* Método 3: Lote masivo CSV / Apify JSON */}
+      {/* Método 3: Lote CSV / Apify */}
       {metodo === 'lote' && (
-        <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 space-y-5 max-w-4xl">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] rounded-lg p-5 sm:p-6 space-y-5 max-w-4xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Modo de carga</span>
+              <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                Al importar
+              </span>
               <select
                 value={modoCarga}
                 onChange={(e) => setModoCarga(e.target.value as 'fusionar' | 'reemplazar')}
-                className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-sm"
+                className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
               >
-                <option value="fusionar">Añadir a los {totalActual} actuales</option>
-                <option value="reemplazar">Reemplazar biblioteca</option>
+                <option value="fusionar">Sumar a los {totalActual} actuales</option>
+                <option value="reemplazar">Sustituir biblioteca</option>
               </select>
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Etiqueta de lote</span>
+              <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                Etiqueta de lote
+              </span>
               <input
                 value={campana}
                 onChange={(e) => setCampana(e.target.value)}
-                placeholder="ej. zaragoza-barberias"
-                className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                placeholder="ej. zaragoza-talleres"
+                className="studio-input mt-1 h-[36px] px-3 text-[13px]"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-slate-600">Sector</span>
+              <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                Sector
+              </span>
               <select
                 value={sectorForzado}
                 onChange={(e) => setSectorForzado(e.target.value as '' | SectorId)}
-                className="mt-1 w-full rounded-md border border-slate-200 bg-white px-2.5 py-2 text-sm"
+                className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
               >
-                <option value="">Detección automática</option>
+                <option value="">Detectar automático</option>
                 {Object.entries(ETIQUETAS_SECTOR).map(([k, l]) => (
                   <option key={k} value={k}>
                     {l}
@@ -782,23 +885,25 @@ export function GenerarView({
                 ))}
               </select>
             </label>
-            <label className="flex items-center gap-2.5 text-sm text-slate-700 pt-1 xl:pt-5 cursor-pointer">
+            <label className="flex items-center gap-2 text-[13px] text-[#52525B] dark:text-[#A1A1AA] pt-1 xl:pt-5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={excluirConWeb}
                 onChange={(e) => setExcluirConWeb(e.target.checked)}
-                className="w-5 h-5 sm:w-4 sm:h-4 rounded border-slate-300 accent-blue-700 shrink-0"
+                className="w-4 h-4 rounded border-[#D4D4D8] accent-[#111315] dark:accent-[#F4F5F7] shrink-0"
               />
-              Omitir filas con web
+              Saltar filas con web
             </label>
           </div>
 
-          <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-lg py-8 sm:py-10 px-4 cursor-pointer bg-slate-50/70 transition-colors text-center">
-            <FolderUp className="w-6 h-6 text-slate-400" />
-            <span className="text-sm font-medium text-slate-700">
-              Selecciona un archivo .csv o .json (Apify)
+          <label className="flex flex-col items-center justify-center gap-2 border border-dashed border-[#D4D4D8] dark:border-[#34373E] hover:border-[#111315] dark:hover:border-[#F4F5F7] rounded-lg py-10 px-4 cursor-pointer bg-[#FAFAFA] dark:bg-[#1C1E22]/50 transition-colors text-center">
+            <FolderUp className="w-5 h-5 text-[#71717A] dark:text-[#848894]" />
+            <span className="text-[13px] font-medium text-[#111315] dark:text-[#F4F5F7]">
+              Elegir archivo .csv o .json
             </span>
-            <span className="text-xs text-slate-500">Se procesa íntegramente en tu navegador</span>
+            <span className="text-[12px] text-[#71717A] dark:text-[#848894]">
+              Se lee en local sin subir datos a ningún servidor
+            </span>
             <input
               type="file"
               accept=".csv,.json,text/csv,application/json"
@@ -809,15 +914,21 @@ export function GenerarView({
 
           <div>
             <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-xs font-medium text-slate-600">O pega contenido CSV / JSON directamente</span>
-              {rawBatch && <span className="text-xs font-mono text-slate-500 truncate">{nombreArchivo}</span>}
+              <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                O pega el contenido CSV / JSON
+              </span>
+              {rawBatch && (
+                <span className="text-[12px] font-mono text-[#71717A] dark:text-[#848894] truncate">
+                  {nombreArchivo}
+                </span>
+              )}
             </div>
             <textarea
               value={rawBatch}
               onChange={(e) => setRawBatch(e.target.value)}
               rows={7}
               placeholder="Nombre,Categoría,Municipio,Provincia,Teléfono,Url"
-              className="w-full rounded-md border border-slate-200 p-3 font-mono text-xs"
+              className="studio-input p-3 font-mono text-[12px]"
             />
           </div>
 
@@ -825,25 +936,29 @@ export function GenerarView({
             type="button"
             disabled={!rawBatch.trim()}
             onClick={() => procesarArchivoBatch(rawBatch, nombreArchivo)}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-md bg-blue-700 hover:bg-blue-800 disabled:opacity-40 text-white text-sm font-semibold"
+            className="w-full sm:w-auto px-5 h-[40px] rounded-md studio-btn-primary text-[13px] font-medium cursor-pointer"
           >
-            Procesar lote y generar webs
+            Importar lote
           </button>
         </div>
       )}
 
-      {/* Método 4: Importar .webgen.json */}
+      {/* Método 4: Importar JSON */}
       {metodo === 'json' && (
-        <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 space-y-4 max-w-2xl">
+        <div className="bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] rounded-lg p-5 sm:p-6 space-y-4 max-w-2xl">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Importar configuración .webgen.json (o .trama.json) y clientes.json</h2>
-            <p className="text-sm text-slate-500 mt-1">
-              Restaura una web exportada desde el Estudio (incluyendo textos, diseño, secciones y SEO) o importa un lote clientes.json.
+            <h2 className="text-[15px] font-semibold text-[#111315] dark:text-[#F4F5F7]">
+              Importar un archivo .webgen.json o clientes.json
+            </h2>
+            <p className="text-[13px] text-[#52525B] dark:text-[#A1A1AA] mt-1 leading-relaxed">
+              Recupera un sitio exportado desde el Estudio (con textos, colores y secciones) o un lote completo. También acepta archivos antiguos .trama.json.
             </p>
           </div>
-          <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-lg py-12 px-4 cursor-pointer bg-slate-50/70">
-            <FileCode2 className="w-7 h-7 text-slate-400" />
-            <span className="text-sm font-medium text-slate-700">Seleccionar archivo .json</span>
+          <label className="flex flex-col items-center justify-center gap-2 border border-dashed border-[#D4D4D8] dark:border-[#34373E] hover:border-[#111315] dark:hover:border-[#F4F5F7] rounded-lg py-12 px-4 cursor-pointer bg-[#FAFAFA] dark:bg-[#1C1E22]/50 transition-colors">
+            <FileCode2 className="w-6 h-6 text-[#71717A] dark:text-[#848894]" />
+            <span className="text-[13px] font-medium text-[#111315] dark:text-[#F4F5F7]">
+              Elegir archivo .json
+            </span>
             <input
               type="file"
               accept=".json,application/json"

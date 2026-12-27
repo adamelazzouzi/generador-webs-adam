@@ -47,7 +47,6 @@ export function SitioAutonomoView({
     });
   }, [sitio, override, pagina, urlBase]);
 
-  // Actualizar título del navegador al de la web generada
   useEffect(() => {
     const tituloAnterior = document.title;
     if (sitio) {
@@ -65,14 +64,13 @@ export function SitioAutonomoView({
                 : '';
       document.title = sufijo ? `${sufijo} — ${nombre}` : seoTitulo || nombre;
     } else {
-      document.title = `Ruta no publicada — Web Generator`;
+      document.title = 'Ruta no publicada — WebGen';
     }
     return () => {
       document.title = tituloAnterior;
     };
   }, [sitio, override, pagina]);
 
-  // Escuchar navegación interna entre páginas de la web autónoma
   useEffect(() => {
     function manejarMensaje(ev: MessageEvent) {
       if (ev.source !== iframeRef.current?.contentWindow) return;
@@ -92,26 +90,24 @@ export function SitioAutonomoView({
 
   if (!sitio) {
     return (
-      <div className="min-h-dvh bg-slate-50 text-slate-900 flex flex-col items-center justify-center px-6 py-12 text-center">
-        <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center mb-4">
-          <Globe className="w-5 h-5 text-slate-500" />
+      <div className="min-h-dvh bg-[#FAFAFA] dark:bg-[#0D0E10] text-[#111315] dark:text-[#F4F5F7] flex flex-col items-center justify-center px-6 py-12 text-center">
+        <div className="w-11 h-11 rounded-lg bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] flex items-center justify-center mb-4">
+          <Globe className="w-5 h-5 text-[#71717A] dark:text-[#848894]" />
         </div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">
-          /{slug} aún no está publicada
-        </h1>
-        <p className="text-sm text-slate-500 mt-2 max-w-md leading-relaxed">
-          Esta dirección todavía no existe como web estática en Cloudflare Pages ni en la biblioteca de este navegador.
+        <h1 className="text-lg font-semibold tracking-tight">/{slug} aún no está publicada</h1>
+        <p className="text-[13px] text-[#52525B] dark:text-[#A1A1AA] mt-2 max-w-md leading-relaxed">
+          Esta dirección todavía no existe como página estática ni está guardada en este navegador.
         </p>
-        <p className="text-xs text-slate-400 mt-3 max-w-md font-mono break-all">
+        <p className="text-xs text-[#71717A] dark:text-[#848894] mt-3 max-w-md font-mono break-all">
           {urlPublicaSitio(urlBase, slug)}
         </p>
         <button
           type="button"
           onClick={onVolverAlGenerador}
-          className="mt-6 inline-flex items-center gap-2 px-4 min-h-[42px] rounded-md bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium"
+          className="mt-6 inline-flex items-center gap-2 px-4 h-[38px] rounded-md studio-btn-primary text-[13px] font-medium cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          Ir a Web Generator
+          Volver al panel
         </button>
       </div>
     );

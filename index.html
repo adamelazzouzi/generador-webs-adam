@@ -4,24 +4,39 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Web Generator — Desarrollado por Adam</title>
-    <meta name="description" content="Estudio y motor estático agnóstico para crear, personalizar, auditar y publicar webs profesionales bajo https://generador-webs-adam.pages.dev." />
-    <meta name="theme-color" content="#0F172A" />
+    <meta name="description" content="App Beta instalable para probar, personalizar y abrir webs completas directamente desde el móvil o el ordenador, con 10 ejemplos listos y editor en vivo." />
+    <meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0D0E10" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="WebGen" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Web Generator — Desarrollado por Adam" />
-    <meta property="og:description" content="Genera webs estáticas rápidas con 4 arquitecturas agnósticas, 10 paletas WCAG AA (incluidos 2 modos oscuros), 6 tipografías, editor en vivo y publicación en /<slug>." />
+    <meta property="og:description" content="Explora 10 webs de ejemplo, crea la tuya en segundos y edita colores, textos y diseños desde el navegador." />
     <meta property="og:url" content="https://generador-webs-adam.pages.dev/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('webgen-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -116,5 +116,12 @@ export const IMAGENES_SUBNICHO: Record<Subnicho, string> = {
   reformas: '/shared/imagenes/reformas.jpg',
   fontaneria: '/shared/imagenes/reformas-detalle.jpg',
   electricidad: '/shared/imagenes/reformas.jpg',
+  restaurante: '/shared/imagenes/hosteleria.jpg',
+  cafeteria: '/shared/imagenes/hosteleria-detalle.jpg',
+  bar: '/shared/imagenes/hosteleria.jpg',
+  clinica: '/shared/imagenes/salud.jpg',
+  fisioterapia: '/shared/imagenes/salud.jpg',
+  dentista: '/shared/imagenes/salud-detalle.jpg',
+  gimnasio: '/shared/imagenes/salud.jpg',
   general: '/shared/imagenes/reformas.jpg',
 };

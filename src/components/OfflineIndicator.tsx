@@ -24,10 +24,10 @@ export function OfflineIndicator() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-md bg-amber-600 text-white px-3 py-2 text-xs font-medium shadow-lg"
+      className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-4 left-4 md:left-[224px] lg:left-[244px] z-40 inline-flex items-center gap-2 rounded-md border border-[#E4E4E7] dark:border-[#34373E] bg-[#111315] dark:bg-[#F4F5F7] text-[#FAFAFA] dark:text-[#111315] px-3 py-2 text-xs font-medium shadow-md"
     >
       <WifiOff className="w-3.5 h-3.5 shrink-0" />
-      <span>Modo sin conexión — tus cambios se guardan en local</span>
+      <span>Sin conexión. Los cambios se guardan en este dispositivo.</span>
     </div>
   );
 }

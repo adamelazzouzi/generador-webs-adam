@@ -77,7 +77,6 @@ export function DemoPreview({
   const [reloadKey, setReloadKey] = useState(0);
   const [paginaInterna, setPaginaInterna] = useState<PaginaPreview>(pagina);
 
-  // Sincronizar si el padre cambia la página externamente
   useEffect(() => {
     setPaginaInterna(pagina);
   }, [pagina]);
@@ -89,7 +88,6 @@ export function DemoPreview({
     else setPaginaInterna(next);
   }
 
-  // Escuchar clics de navegación interna enviados por el iframe (sandbox seguro)
   useEffect(() => {
     function manejarMensaje(ev: MessageEvent) {
       const esOrigenValido =
@@ -105,7 +103,6 @@ export function DemoPreview({
     return () => window.removeEventListener('message', manejarMensaje);
   });
 
-  // Bloquear scroll del fondo y permitir Escape en modo pantalla completa
   useEffect(() => {
     if (!pantallaCompleta) return;
     const prevOverflow = document.body.style.overflow;
@@ -160,7 +157,7 @@ export function DemoPreview({
   const renderDockRapido = (compacto = false) =>
     tieneControlesRapidos ? (
       <div
-        className={`bg-white border-t border-slate-200 ${
+        className={`bg-[#FFFFFF] dark:bg-[#141518] border-t border-[#E4E4E7] dark:border-[#26282D] ${
           compacto ? 'px-3 py-2 space-y-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]' : 'px-3 py-2.5 space-y-2.5'
         }`}
       >
@@ -173,13 +170,13 @@ export function DemoPreview({
                   key={id}
                   type="button"
                   onClick={() => onCambiarVariante(id)}
-                  className={`min-h-[36px] px-1 rounded-md border text-[11px] font-medium transition-colors truncate ${
+                  className={`h-[34px] px-1 rounded border text-[11px] font-medium transition-colors truncate ${
                     activo
-                      ? 'border-blue-700 bg-blue-50 text-blue-800 font-semibold'
-                      : 'border-slate-200 bg-slate-50 text-slate-600'
+                      ? 'border-[#111315] dark:border-[#F4F5F7] bg-[#111315] dark:bg-[#F4F5F7] text-[#FFFFFF] dark:text-[#111315]'
+                      : 'border-[#E4E4E7] dark:border-[#26282D] bg-[#FAFAFA] dark:bg-[#1C1E22] text-[#52525B] dark:text-[#A1A1AA]'
                   }`}
                 >
-                  {label.replace(' técnico', '').replace(' oscuro', '').replace(' full', '')}
+                  {label.replace(' oscuro', '').replace(' full', '')}
                 </button>
               );
             })}
@@ -188,7 +185,9 @@ export function DemoPreview({
 
         {onCambiarPaleta && (
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-slate-500 shrink-0">Color</span>
+            <span className="text-[11px] font-medium text-[#71717A] dark:text-[#848894] shrink-0">
+              Color
+            </span>
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
               {Object.values(PALETAS).map((p) => {
                 const activo = paletaId === p.id && !override?.acentoPersonalizado;
@@ -199,8 +198,10 @@ export function DemoPreview({
                     onClick={() => onCambiarPaleta(p.id)}
                     aria-label={`Paleta ${p.nombre}`}
                     title={p.nombre}
-                    className={`w-7 h-7 rounded-full border shrink-0 flex items-center justify-center transition-transform ${
-                      activo ? 'ring-2 ring-blue-700 ring-offset-1 scale-105 border-white' : 'border-black/15'
+                    className={`w-6 h-6 rounded-full border shrink-0 transition-transform ${
+                      activo
+                        ? 'ring-2 ring-[#111315] dark:ring-[#F4F5F7] ring-offset-1 ring-offset-[#FFFFFF] dark:ring-offset-[#141518] scale-105 border-white'
+                        : 'border-black/15 dark:border-white/20'
                     }`}
                     style={{
                       background: `linear-gradient(135deg, ${p.primario} 50%, ${p.acento} 50%)`,
@@ -217,11 +218,11 @@ export function DemoPreview({
   return (
     <>
       <div
-        className={`mx-auto min-w-0 max-w-full rounded-lg border border-slate-200 bg-white overflow-hidden shadow-sm transition-all duration-200 ${ancho.clase}`}
+        className={`mx-auto min-w-0 max-w-full rounded-md border border-[#E4E4E7] dark:border-[#26282D] bg-[#FFFFFF] dark:bg-[#141518] overflow-hidden shadow-xs transition-[opacity] duration-150 ${ancho.clase}`}
       >
-        <div className="px-2.5 sm:px-3.5 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-500">
+        <div className="px-2.5 sm:px-3 h-[36px] border-b border-[#E4E4E7] dark:border-[#26282D] bg-[#FAFAFA] dark:bg-[#1C1E22] flex items-center justify-between gap-2 text-[11px] text-[#71717A] dark:text-[#848894]">
           {modoSimpleMovil ? (
-            <span className="font-medium text-slate-700 truncate min-w-0">
+            <span className="font-medium text-[#111315] dark:text-[#F4F5F7] truncate min-w-0">
               {nombrePagina} · {modo === 'prod' ? 'Producción' : 'Borrador'}
             </span>
           ) : (
@@ -237,8 +238,8 @@ export function DemoPreview({
               type="button"
               onClick={subirArriba}
               aria-label="Volver arriba en la vista previa"
-              title="Volver arriba"
-              className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-200/70 active:bg-slate-200"
+              title="Subir"
+              className="w-7 h-7 flex items-center justify-center rounded text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#E4E4E7]/70 dark:hover:bg-[#26282D] cursor-pointer"
             >
               <ArrowUp className="w-3.5 h-3.5" />
             </button>
@@ -247,7 +248,7 @@ export function DemoPreview({
               onClick={recargar}
               aria-label="Recargar vista previa"
               title="Recargar"
-              className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-200/70 active:bg-slate-200"
+              className="w-7 h-7 flex items-center justify-center rounded text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#E4E4E7]/70 dark:hover:bg-[#26282D] cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -255,11 +256,11 @@ export function DemoPreview({
               <button
                 type="button"
                 onClick={() => setPantallaCompleta(true)}
-                aria-label="Abrir vista previa a pantalla completa"
+                aria-label="Ampliar vista previa"
                 title="Pantalla completa"
-                className="inline-flex items-center gap-1 h-8 sm:h-7 px-2 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200 text-[11px] font-medium"
+                className="inline-flex items-center gap-1 h-7 px-2 rounded border border-[#E4E4E7] dark:border-[#26282D] bg-[#FFFFFF] dark:bg-[#141518] text-[#111315] dark:text-[#F4F5F7] hover:bg-[#F4F4F5] dark:hover:bg-[#1C1E22] text-[11px] font-medium cursor-pointer"
               >
-                <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+                <Maximize2 className="w-3 h-3 shrink-0" />
                 {modoSimpleMovil && <span>Ampliar</span>}
               </button>
             )}
@@ -279,21 +280,20 @@ export function DemoPreview({
         {mostrarDockMovil && renderDockRapido(false)}
       </div>
 
-      {/* Modal de vista previa real a pantalla completa */}
       {pantallaCompleta && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`Vista previa a pantalla completa de ${nombreSitio}`}
-          className="fixed inset-0 z-50 bg-white flex flex-col"
+          className="fixed inset-0 z-50 bg-[#FFFFFF] dark:bg-[#0D0E10] flex flex-col"
         >
-          <div className="px-3 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2 pt-[calc(0.5rem+env(safe-area-inset-top))] shrink-0">
+          <div className="px-3 py-2 border-b border-[#E4E4E7] dark:border-[#26282D] bg-[#FAFAFA] dark:bg-[#141518] flex items-center justify-between gap-2 pt-[calc(0.5rem+env(safe-area-inset-top))] shrink-0">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <select
                 value={paginaActiva}
                 onChange={(e) => irAPagina(e.target.value as PaginaPreview)}
                 aria-label="Cambiar página"
-                className="min-h-[38px] text-xs font-medium rounded-md border border-slate-200 bg-white px-2.5 text-slate-800 shrink-0"
+                className="studio-input h-[34px] w-auto px-2.5 text-[12px] font-medium shrink-0"
               >
                 {PAGINAS_OPCIONES.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -301,7 +301,7 @@ export function DemoPreview({
                   </option>
                 ))}
               </select>
-              <span className="text-xs font-semibold text-slate-700 truncate hidden min-[400px]:inline">
+              <span className="text-[12px] font-semibold text-[#111315] dark:text-[#F4F5F7] truncate hidden min-[400px]:inline">
                 {nombreSitio}
               </span>
             </div>
@@ -311,27 +311,27 @@ export function DemoPreview({
                 type="button"
                 onClick={subirArriba}
                 aria-label="Volver arriba"
-                title="Volver arriba"
-                className="w-9 h-9 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 active:bg-slate-100"
+                title="Subir"
+                className="w-8 h-8 flex items-center justify-center rounded-md studio-btn-secondary cursor-pointer"
               >
-                <ArrowUp className="w-4 h-4" />
+                <ArrowUp className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={recargar}
                 aria-label="Recargar página"
                 title="Recargar"
-                className="w-9 h-9 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 active:bg-slate-100"
+                className="w-8 h-8 flex items-center justify-center rounded-md studio-btn-secondary cursor-pointer"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => setPantallaCompleta(false)}
                 aria-label="Cerrar pantalla completa"
-                className="inline-flex items-center gap-1 h-9 px-3 rounded-md bg-slate-900 text-white text-xs font-semibold active:bg-slate-800"
+                className="inline-flex items-center gap-1 h-8 px-3 rounded-md studio-btn-primary text-[12px] font-medium cursor-pointer"
               >
-                <X className="w-4 h-4 shrink-0" />
+                <X className="w-3.5 h-3.5 shrink-0" />
                 <span>Cerrar</span>
               </button>
             </div>

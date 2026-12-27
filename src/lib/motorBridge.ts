@@ -36,6 +36,10 @@ export const IMAGEN_MAP: Record<string, string> = {
   'peluqueria-detalle.jpg': '/shared/imagenes/peluqueria-detalle.jpg',
   'reformas.jpg': '/shared/imagenes/reformas.jpg',
   'reformas-detalle.jpg': '/shared/imagenes/reformas-detalle.jpg',
+  'hosteleria.jpg': '/shared/imagenes/hosteleria.jpg',
+  'hosteleria-detalle.jpg': '/shared/imagenes/hosteleria-detalle.jpg',
+  'salud.jpg': '/shared/imagenes/salud.jpg',
+  'salud-detalle.jpg': '/shared/imagenes/salud-detalle.jpg',
 };
 
 export const ETIQUETAS_IMAGEN: Record<string, string> = {
@@ -51,6 +55,10 @@ export const ETIQUETAS_IMAGEN: Record<string, string> = {
   'peluqueria-detalle.jpg': 'Estética detalle',
   'reformas.jpg': 'Reforma interior',
   'reformas-detalle.jpg': 'Acabados y oficio',
+  'hosteleria.jpg': 'Restaurante salón',
+  'hosteleria-detalle.jpg': 'Tapas y café',
+  'salud.jpg': 'Clínica luminosa',
+  'salud-detalle.jpg': 'Consulta bienestar',
 };
 
 export type PaginaPreview = 'inicio' | 'aviso-legal' | 'privacidad' | 'cookies' | '404';
@@ -353,6 +361,12 @@ export async function generarZipDemosEnNavegador(
     const sec = ov?.secundariaFile || c.assets?.secundariaFile;
     if (hero) archivosImg.add(hero);
     if (sec) archivosImg.add(sec);
+    const galeria = ov?.contenido?.galeria || c.contenido?.galeria;
+    if (Array.isArray(galeria)) {
+      for (const g of galeria) {
+        if (g?.archivo) archivosImg.add(g.archivo);
+      }
+    }
   }
   await Promise.all(
     Array.from(archivosImg).map(async (nombre) => {
@@ -444,6 +458,18 @@ export async function generarZipProduccionEnNavegador(
     entradas.push({ ruta: `shared/imagenes/${secFile}`, contenido: dataUrlABytes(ov.fotoSecDataUrl) });
   } else if (secFile !== heroFile && IMAGEN_MAP[secFile]) {
     entradas.push({ ruta: `shared/imagenes/${secFile}`, contenido: await fetchImagenBytes(IMAGEN_MAP[secFile]) });
+  }
+
+  const galeriaProd = preparadoBase.secciones?.mostrarGaleria ? preparadoBase.contenido?.galeria : undefined;
+  if (Array.isArray(galeriaProd)) {
+    const yaIncluidos = new Set([heroFile, secFile]);
+    for (const g of galeriaProd) {
+      const f = g?.archivo;
+      if (f && !yaIncluidos.has(f) && IMAGEN_MAP[f]) {
+        yaIncluidos.add(f);
+        entradas.push({ ruta: `shared/imagenes/${f}`, contenido: await fetchImagenBytes(IMAGEN_MAP[f]) });
+      }
+    }
   }
 
   entradas.push({
@@ -555,6 +581,21 @@ export async function generarZipPublicacionPages(
       const bytesSec = await obtenerBytesImagen(secFile);
       if (bytesSec) {
         entradas.push({ ruta: `public/${slug}/shared/imagenes/${secFile}`, contenido: bytesSec });
+      }
+    }
+
+    const galeriaPub = preparadoBase.secciones?.mostrarGaleria ? preparadoBase.contenido?.galeria : undefined;
+    if (Array.isArray(galeriaPub)) {
+      const yaIncluidos = new Set([heroFile, secFile]);
+      for (const g of galeriaPub) {
+        const f = g?.archivo;
+        if (f && !yaIncluidos.has(f)) {
+          yaIncluidos.add(f);
+          const bytesGal = await obtenerBytesImagen(f);
+          if (bytesGal) {
+            entradas.push({ ruta: `public/${slug}/shared/imagenes/${f}`, contenido: bytesGal });
+          }
+        }
       }
     }
 

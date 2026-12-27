@@ -76,7 +76,7 @@ declare module '../../motor/src/lib/seo.mjs' {
 }
 
 declare module '../../motor/src/packs/index.mjs' {
-  import type { FaqItem, SectorId, ServicioItem, Subnicho } from './types';
+  import type { FaqItem, SectorId, ServicioItem, Subnicho, TarifaItem } from './types';
   export interface PackDef {
     id: SectorId;
     nombre: string;
@@ -86,6 +86,7 @@ declare module '../../motor/src/packs/index.mjs' {
     contactoCabecera: string;
     contactoEtiquetaPublico: string;
     pasos: ServicioItem[];
+    tarifas?: TarifaItem[];
     subtituloHero: (nota: string, resenas: number) => string;
   }
   export interface ContenidoPackDef {

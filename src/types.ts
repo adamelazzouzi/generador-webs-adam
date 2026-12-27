@@ -1,4 +1,4 @@
-export type SectorId = 'talleres' | 'peluqueria' | 'reformas' | 'negocio';
+export type SectorId = 'talleres' | 'peluqueria' | 'reformas' | 'negocio' | 'hosteleria' | 'salud';
 export type Subnicho =
   | 'mecanica'
   | 'chapa-pintura'
@@ -10,6 +10,13 @@ export type Subnicho =
   | 'reformas'
   | 'fontaneria'
   | 'electricidad'
+  | 'restaurante'
+  | 'cafeteria'
+  | 'bar'
+  | 'clinica'
+  | 'fisioterapia'
+  | 'dentista'
+  | 'gimnasio'
   | 'general';
 export type MetodoContacto = 'whatsapp' | 'telefono' | 'instagram';
 export type PaletaId =
@@ -56,6 +63,20 @@ export interface FaqItem {
   a: string;
 }
 
+export interface TarifaItem {
+  titulo: string;
+  precio: string;
+  periodo?: string;
+  desc: string;
+  features?: string[];
+  destacado?: boolean;
+}
+
+export interface GaleriaItem {
+  archivo?: string;
+  pie: string;
+}
+
 export interface ContenidoEditable {
   heroEtiqueta?: string;
   heroTitulo?: string;
@@ -69,6 +90,12 @@ export interface ContenidoEditable {
   serviciosTitulo?: string;
   serviciosSubtitulo?: string;
   servicios?: ServicioItem[];
+  tarifasTitulo?: string;
+  tarifasSubtitulo?: string;
+  tarifas?: TarifaItem[];
+  galeriaTitulo?: string;
+  galeriaSubtitulo?: string;
+  galeria?: GaleriaItem[];
   procesoTitulo?: string;
   procesoSubtitulo?: string;
   pasos?: ServicioItem[];
@@ -88,6 +115,8 @@ export interface SeccionesConfig {
   mostrarFranja?: boolean;
   mostrarSobre?: boolean;
   mostrarServicios?: boolean;
+  mostrarTarifas?: boolean;
+  mostrarGaleria?: boolean;
   mostrarProceso?: boolean;
   mostrarTestimonios?: boolean;
   mostrarFaq?: boolean;
@@ -205,7 +234,7 @@ export interface ClienteOverride {
   dominio: string;
   seoTitulo?: string;
   seoDescripcion?: string;
-  // Diseño v5
+  // Diseño
   paletaId?: PaletaId;
   variante?: VarianteId;
   tipografiaId?: TipografiaId;
@@ -229,6 +258,8 @@ export const ETIQUETAS_SECTOR: Record<SectorId, string> = {
   peluqueria: 'Estudio / Estética',
   reformas: 'Proyectos / Oficios',
   talleres: 'Técnico / Motor',
+  hosteleria: 'Hostelería / Carta',
+  salud: 'Salud / Bienestar',
 };
 
 export const ETIQUETAS_SUBNICHO: Record<Subnicho, string> = {
@@ -243,6 +274,13 @@ export const ETIQUETAS_SUBNICHO: Record<Subnicho, string> = {
   reformas: 'Reformas',
   fontaneria: 'Fontanería',
   electricidad: 'Electricidad',
+  restaurante: 'Restaurante',
+  cafeteria: 'Cafetería',
+  bar: 'Bar y tapas',
+  clinica: 'Clínica',
+  fisioterapia: 'Fisioterapia',
+  dentista: 'Dentista',
+  gimnasio: 'Gimnasio',
 };
 
 export const ETIQUETAS_VARIANTE: Record<VarianteId, string> = {
