@@ -403,9 +403,10 @@ export function App() {
           <button
             type="button"
             onClick={() => setVista('ejemplos')}
-            className="text-[15px] font-bold tracking-tight text-[#111315] dark:text-[#F4F5F7] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 text-[15px] font-bold tracking-tight text-[#111315] dark:text-[#F4F5F7] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            WebGen
+            <img src="/pwa-192x192.png" alt="" width={22} height={22} className="w-[22px] h-[22px] rounded-[5px] shrink-0" />
+            <span>WebGen</span>
           </button>
           <span className="text-[11px] font-medium text-[#71717A] dark:text-[#848894] whitespace-nowrap shrink-0">
             Beta
@@ -481,9 +482,10 @@ export function App() {
             <button
               type="button"
               onClick={() => setVista('ejemplos')}
-              className="md:hidden text-[15px] font-bold tracking-tight text-[#111315] dark:text-[#F4F5F7] whitespace-nowrap shrink-0"
+              className="md:hidden inline-flex items-center gap-1.5 text-[15px] font-bold tracking-tight text-[#111315] dark:text-[#F4F5F7] whitespace-nowrap shrink-0"
             >
-              WebGen
+              <img src="/pwa-192x192.png" alt="" width={20} height={20} className="w-5 h-5 rounded-[4px] shrink-0" />
+              <span>WebGen</span>
             </button>
             <span className="md:hidden text-[10.5px] font-medium text-[#71717A] dark:text-[#848894] whitespace-nowrap shrink-0">
               Beta

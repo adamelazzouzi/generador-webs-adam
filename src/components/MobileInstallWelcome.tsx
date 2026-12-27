@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, PlusSquare, Share, Smartphone, X } from 'lucide-react';
+import { Download, PlusSquare, Share, X } from 'lucide-react';
 import { usePWAInstall } from '../lib/usePWAInstall';
 
 export const STORAGE_KEY_MOBILE_WELCOME = 'webgen-mobile-welcome-v1';
@@ -94,9 +94,13 @@ export function MobileInstallWelcome({ forzarAbierto = false, onCerrar }: Mobile
 
         {/* Marca animada limpia */}
         <div className="flex flex-col items-center text-center pt-1 pb-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#111315] dark:bg-[#F4F5F7] text-[#FFFFFF] dark:text-[#111315] flex items-center justify-center shadow-lg mb-4 webgen-pop">
-            <Smartphone className="w-7 h-7 stroke-[1.8]" />
-          </div>
+          <img
+            src="/pwa-192x192.png"
+            alt="WebGen"
+            width={64}
+            height={64}
+            className="w-16 h-16 rounded-2xl shadow-lg mb-4 webgen-pop"
+          />
 
           <div className="text-[11.5px] font-medium text-[#2563EB] dark:text-[#60A5FA] mb-1">
             WebGen Beta · App instalable
