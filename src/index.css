@@ -225,3 +225,61 @@
     animation: none;
   }
 }
+
+/* Vista autónoma a pantalla completa con capa segura para iframe en iOS/Android/PWA */
+.webgen-standalone-shell {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.webgen-standalone-iframe {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background-color: #ffffff;
+}
+
+.webgen-return-floating {
+  position: fixed;
+  bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
+  left: max(1rem, calc(env(safe-area-inset-left, 0px) + 0.75rem));
+  z-index: 2147483000;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  pointer-events: auto;
+}
+
+.webgen-return-pill {
+  background-color: #111315;
+  background-color: rgba(17, 19, 21, 0.92);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+.webgen-return-pill-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.webgen-return-pill-divider {
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.webgen-return-pill-divider:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
