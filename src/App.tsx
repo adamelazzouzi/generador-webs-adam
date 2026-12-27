@@ -551,6 +551,7 @@ export function App() {
 
           {cargado && vista === 'ejemplos' && (
             <EjemplosView
+              onAbrirWebSola={abrirWebSola}
               onEditarCopia={clonarEjemploYEditar}
               onIrAGenerar={() => setVista('generar')}
               onSorprendeme={crearSitioAleatorio}

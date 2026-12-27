@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { ArrowLeft, Globe } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Globe, X } from 'lucide-react';
 import type { Cliente, ClienteOverride, VarianteId } from '../types';
 import { renderHtmlDesdeMotor, type PaginaPreview } from '../lib/motorBridge';
 import { construirPathnameSitio, urlPublicaSitio } from '../lib/rutasPublicas';
@@ -32,6 +32,7 @@ export function SitioAutonomoView({
   onVolverAlGenerador,
 }: SitioAutonomoViewProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const [barraMin, setBarraMin] = useState(false);
   const srcDoc = useMemo(() => {
     if (!sitio) return '';
     const paletaId = override?.paletaId || sitio.tema.paletaId;
@@ -114,13 +115,58 @@ export function SitioAutonomoView({
   }
 
   return (
-    <iframe
-      ref={iframeRef}
-      key={`${sitio.id}-${pagina}`}
-      title={override?.nombre || sitio.identidad.nombre}
-      srcDoc={srcDoc}
-      className="fixed inset-0 w-screen h-dvh border-0 block bg-white"
-      sandbox="allow-scripts allow-popups allow-top-navigation-by-user-activation"
-    />
+    <div className="fixed inset-0 w-screen h-dvh bg-white">
+      <iframe
+        ref={iframeRef}
+        key={`${sitio.id}-${pagina}`}
+        title={override?.nombre || sitio.identidad.nombre}
+        srcDoc={srcDoc}
+        className="w-full h-full border-0 block bg-white"
+        sandbox="allow-scripts allow-popups allow-top-navigation-by-user-activation"
+      />
+
+      {/* Control flotante para volver a WebGen (abajo a la izquierda para no chocar con el botón de contacto ni la cabecera) */}
+      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] z-40">
+        {barraMin ? (
+          <button
+            type="button"
+            onClick={onVolverAlGenerador}
+            aria-label="Volver a WebGen"
+            title="Volver a WebGen"
+            className="w-11 h-11 rounded-full bg-[#111315]/88 hover:bg-[#111315] text-white border border-white/15 backdrop-blur-md shadow-lg inline-flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+        ) : (
+          <div className="inline-flex items-center rounded-full bg-[#111315]/90 text-white border border-white/15 backdrop-blur-md shadow-xl overflow-hidden">
+            <button
+              type="button"
+              onClick={onVolverAlGenerador}
+              className="h-10 pl-2.5 pr-3.5 inline-flex items-center gap-2 text-[13px] font-medium hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <img
+                src="/pwa-192x192.png"
+                alt=""
+                width={20}
+                height={20}
+                className="w-5 h-5 rounded-[4px] shrink-0"
+              />
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0 opacity-85" />
+              <span className="sm:hidden">Volver</span>
+              <span className="hidden sm:inline">Volver a WebGen</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBarraMin(true)}
+              aria-label="Minimizar botón de volver"
+              title="Minimizar"
+              className="h-10 w-9 border-l border-white/12 inline-flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

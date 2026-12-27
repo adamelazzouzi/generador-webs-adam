@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Shuffle, SlidersHorizontal } from 'lucide-react';
+import { ExternalLink, Eye, Shuffle, SlidersHorizontal } from 'lucide-react';
 import { EJEMPLOS_DEMO } from '../data/ejemplosDemo';
 import {
   ETIQUETAS_SECTOR,
@@ -11,6 +11,7 @@ import { IMAGEN_MAP } from '../lib/motorBridge';
 import { IMAGENES_SUBNICHO, PALETAS, TIPOGRAFIAS } from '../lib/tema';
 
 interface EjemplosViewProps {
+  onAbrirWebSola: (slug: string) => void;
   onEditarCopia: (sitio: Cliente) => void;
   onIrAGenerar: () => void;
   onSorprendeme: () => void;
@@ -34,6 +35,7 @@ function obtenerFotoEjemplo(sitio: Cliente): string {
 }
 
 export function EjemplosView({
+  onAbrirWebSola,
   onEditarCopia,
   onIrAGenerar,
   onSorprendeme,
@@ -60,7 +62,7 @@ export function EjemplosView({
             Galería de ejemplos
           </h1>
           <p className="text-[13px] sm:text-[14px] text-[#52525B] dark:text-[#A1A1AA] mt-1.5 leading-relaxed">
-            Pulsa <strong className="text-[#111315] dark:text-[#F4F5F7] font-medium">Abrir web</strong> en cualquiera para verla completa en una pestaña nueva, o duplícala para cambiar colores, textos y diseño en el Estudio.
+            Pulsa <strong className="text-[#111315] dark:text-[#F4F5F7] font-medium">Abrir web</strong> para verla a pantalla completa sin salir de la app, o duplícala para cambiar colores, textos y diseño en el Estudio.
           </p>
         </div>
 
@@ -139,12 +141,11 @@ export function EjemplosView({
               key={sitio.id}
               className="group bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] rounded-lg overflow-hidden flex flex-col min-w-0 transition-colors hover:border-[#D4D4D8] dark:hover:border-[#34373E]"
             >
-              <a
-                href={hrefNuevaPestana}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Abrir ${sitio.identidad.nombre} en una pestaña nueva`}
-                className="relative h-44 bg-[#F4F4F5] dark:bg-[#1C1E22] overflow-hidden block shrink-0"
+              <button
+                type="button"
+                onClick={() => onAbrirWebSola(sitio.slug)}
+                aria-label={`Abrir ${sitio.identidad.nombre}`}
+                className="relative h-44 bg-[#F4F4F5] dark:bg-[#1C1E22] overflow-hidden block w-full text-left shrink-0 cursor-pointer"
               >
                 <img
                   src={obtenerFotoEjemplo(sitio)}
@@ -153,7 +154,7 @@ export function EjemplosView({
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                 />
-              </a>
+              </button>
 
               <div className="p-4 flex-1 flex flex-col gap-3 min-w-0">
                 <div className="min-w-0 space-y-1">
@@ -189,24 +190,33 @@ export function EjemplosView({
                     <span className="truncate shrink-0">{typo.nombre.split(' + ')[0]}</span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onAbrirWebSola(sitio.slug)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 h-[36px] px-3 rounded-md studio-btn-primary text-[12.5px] font-medium whitespace-nowrap cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5 shrink-0" />
+                      <span>Abrir web</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onEditarCopia(sitio)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 h-[36px] px-3 rounded-md studio-btn-secondary text-[12.5px] font-medium whitespace-nowrap cursor-pointer"
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                      <span>Editar</span>
+                    </button>
                     <a
                       href={hrefNuevaPestana}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 h-[36px] px-3 rounded-md studio-btn-primary text-[12.5px] font-medium whitespace-nowrap"
+                      title="Abrir en una pestaña nueva"
+                      aria-label={`Abrir ${sitio.identidad.nombre} en una pestaña nueva`}
+                      className="w-[36px] h-[36px] rounded-md studio-btn-secondary inline-flex items-center justify-center shrink-0"
                     >
-                      <span>Abrir web</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                      <ExternalLink className="w-3.5 h-3.5" />
                     </a>
-                    <button
-                      type="button"
-                      onClick={() => onEditarCopia(sitio)}
-                      className="inline-flex items-center justify-center gap-1.5 h-[36px] px-3 rounded-md studio-btn-secondary text-[12.5px] font-medium whitespace-nowrap cursor-pointer"
-                    >
-                      <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
-                      <span>Editar copia</span>
-                    </button>
                   </div>
                 </div>
               </div>
