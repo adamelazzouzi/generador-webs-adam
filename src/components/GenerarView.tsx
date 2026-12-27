@@ -1,5 +1,5 @@
 import { useMemo, useState, type ChangeEvent } from 'react';
-import { FileCode2, FileSpreadsheet, FileText, FolderUp, Plus, Shuffle } from 'lucide-react';
+import { FileCode2, FilePlus2, FileSpreadsheet, FileText, FolderUp, Plus, RotateCcw, Shuffle } from 'lucide-react';
 import {
   ETIQUETAS_SECTOR,
   ETIQUETAS_VARIANTE,
@@ -23,7 +23,47 @@ import { limpiarSlug, urlPublicaSitio } from '../lib/rutasPublicas';
 import { useViewport } from '../lib/useViewport';
 import { DemoPreview } from './DemoPreview';
 
-type MetodoGeneracion = 'formulario' | 'texto' | 'lote' | 'json';
+type MetodoGeneracion = 'cero' | 'formulario' | 'texto' | 'lote' | 'json';
+
+interface EstadoFormulario {
+  nombre: string;
+  slugCustom: string;
+  sector: SectorId;
+  categoria: string;
+  municipio: string;
+  provincia: string;
+  telefono: string;
+  email: string;
+  horario: string;
+  variante: VarianteId;
+  paletaId: PaletaId;
+  tipografiaId: TipografiaId;
+  estiloBorde: EstiloBordeId;
+  texturaFondo: TexturaFondoId;
+  densidad: DensidadId;
+  serviciosTexto: string;
+  heroSubtitulo: string;
+}
+
+const ESTADO_CERO_INICIAL: EstadoFormulario = {
+  nombre: '',
+  slugCustom: '',
+  sector: 'negocio',
+  categoria: '',
+  municipio: '',
+  provincia: '',
+  telefono: '',
+  email: '',
+  horario: '',
+  variante: 'editorial',
+  paletaId: 'acero-azul',
+  tipografiaId: 'jakarta-dm',
+  estiloBorde: 'suave',
+  texturaFondo: 'lisa',
+  densidad: 'equilibrada',
+  serviciosTexto: '',
+  heroSubtitulo: '',
+};
 
 interface GenerarViewProps {
   totalActual: number;
@@ -205,29 +245,33 @@ export function GenerarView({
   onFusionarLote,
 }: GenerarViewProps) {
   const { esMovil } = useViewport();
-  const [metodo, setMetodo] = useState<MetodoGeneracion>('formulario');
+  const [metodo, setMetodo] = useState<MetodoGeneracion>('cero');
   const [panelMovil, setPanelMovil] = useState<'editor' | 'preview'>('editor');
 
-  // Formulario
-  const [nombre, setNombre] = useState(PRESETS.negocio.nombre);
-  const [slugCustom, setSlugCustom] = useState('');
-  const [sector, setSector] = useState<SectorId>('negocio');
-  const [categoria, setCategoria] = useState(PRESETS.negocio.categoria);
-  const [municipio, setMunicipio] = useState(PRESETS.negocio.municipio);
-  const [provincia, setProvincia] = useState(PRESETS.negocio.provincia);
-  const [telefono, setTelefono] = useState(PRESETS.negocio.telefono);
-  const [email, setEmail] = useState(PRESETS.negocio.email);
-  const [horario, setHorario] = useState(PRESETS.negocio.horario);
-  const [variante, setVariante] = useState<VarianteId>(PRESETS.negocio.variante);
-  const [paletaId, setPaletaId] = useState<PaletaId>(PRESETS.negocio.paletaId);
-  const [tipografiaId, setTipografiaId] = useState<TipografiaId>(PRESETS.negocio.tipografiaId);
-  const [estiloBorde, setEstiloBorde] = useState<EstiloBordeId>('suave');
-  const [texturaFondo, setTexturaFondo] = useState<TexturaFondoId>(PRESETS.negocio.texturaFondo);
-  const [densidad, setDensidad] = useState<DensidadId>(PRESETS.negocio.densidad);
-  const [serviciosTexto, setServiciosTexto] = useState(
-    'Declaraciones fiscales, Contabilidad mensual, Nóminas y altas, Alta de autónomos',
-  );
-  const [heroSubtitulo, setHeroSubtitulo] = useState('');
+  // Formulario desde cero (nada rellenado por defecto)
+  const [formCero, setFormCero] = useState<EstadoFormulario>(ESTADO_CERO_INICIAL);
+
+  // Formulario con ejemplo por sector
+  const [formEjemplo, setFormEjemplo] = useState<EstadoFormulario>(() => ({
+    nombre: PRESETS.negocio.nombre,
+    slugCustom: '',
+    sector: 'negocio',
+    categoria: PRESETS.negocio.categoria,
+    municipio: PRESETS.negocio.municipio,
+    provincia: PRESETS.negocio.provincia,
+    telefono: PRESETS.negocio.telefono,
+    email: PRESETS.negocio.email,
+    horario: PRESETS.negocio.horario,
+    variante: PRESETS.negocio.variante,
+    paletaId: PRESETS.negocio.paletaId,
+    tipografiaId: PRESETS.negocio.tipografiaId,
+    estiloBorde: 'suave',
+    texturaFondo: PRESETS.negocio.texturaFondo,
+    densidad: PRESETS.negocio.densidad,
+    serviciosTexto:
+      'Declaraciones fiscales, Contabilidad mensual, Nóminas y altas, Alta de autónomos',
+    heroSubtitulo: '',
+  }));
 
   // Texto
   const [textoLibre, setTextoLibre] = useState(PRESETS.talleres.textoEjemplo);
@@ -243,8 +287,33 @@ export function GenerarView({
   const [error, setError] = useState('');
   const [okMsg, setOkMsg] = useState('');
 
+  const esModoCero = metodo === 'cero';
+  const formActivo = esModoCero ? formCero : formEjemplo;
+
+  function actualizarFormActivo(parcial: Partial<EstadoFormulario>) {
+    if (esModoCero) {
+      setFormCero((prev) => ({ ...prev, ...parcial }));
+    } else {
+      setFormEjemplo((prev) => ({ ...prev, ...parcial }));
+    }
+  }
+
+  const hayContenidoCero = Boolean(
+    formCero.nombre.trim() ||
+      formCero.slugCustom.trim() ||
+      formCero.categoria.trim() ||
+      formCero.municipio.trim() ||
+      formCero.provincia.trim() ||
+      formCero.telefono.trim() ||
+      formCero.email.trim() ||
+      formCero.horario.trim() ||
+      formCero.heroSubtitulo.trim() ||
+      formCero.serviciosTexto.trim(),
+  );
+
   const previewFormulario = useMemo(() => {
-    const servicios = serviciosTexto
+    const f = formActivo;
+    const servicios = f.serviciosTexto
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
@@ -252,67 +321,71 @@ export function GenerarView({
         titulo,
         desc: `Información y presupuesto claro para ${titulo.toLowerCase()}.`,
       }));
-    const slugFinal = limpiarSlug(slugCustom || nombre || 'web-1') || 'web-1';
+    const slugFinal = limpiarSlug(f.slugCustom || f.nombre || 'web-1') || 'web-1';
     return crearSitioManualEnNavegador({
-      nombre: nombre || 'Nuevo sitio',
+      nombre: f.nombre.trim() || 'Nuevo sitio',
       slug: slugFinal,
-      sector,
-      categoria,
-      municipio,
-      provincia: provincia || municipio,
-      telefono,
-      email,
-      horario,
-      variante,
-      paletaId,
-      tipografiaId,
-      estiloBorde,
-      texturaFondo,
-      densidad,
-      heroSubtitulo,
+      sector: f.sector,
+      categoria: f.categoria.trim(),
+      municipio: f.municipio.trim(),
+      provincia: (f.provincia || f.municipio).trim(),
+      telefono: f.telefono.trim(),
+      email: f.email.trim(),
+      horario: f.horario.trim(),
+      variante: f.variante,
+      paletaId: f.paletaId,
+      tipografiaId: f.tipografiaId,
+      estiloBorde: f.estiloBorde,
+      texturaFondo: f.texturaFondo,
+      densidad: f.densidad,
+      heroSubtitulo: f.heroSubtitulo.trim(),
       servicios: servicios.length ? servicios : undefined,
-      campana: 'creada-estudio',
+      campana: esModoCero ? 'desde-cero' : 'creada-estudio',
     });
-  }, [
-    nombre,
-    slugCustom,
-    sector,
-    categoria,
-    municipio,
-    provincia,
-    telefono,
-    email,
-    horario,
-    variante,
-    paletaId,
-    tipografiaId,
-    estiloBorde,
-    texturaFondo,
-    densidad,
-    heroSubtitulo,
-    serviciosTexto,
-  ]);
+  }, [formActivo, esModoCero]);
 
   const previewTexto = useMemo(() => parseTextoEstructuradoEnNavegador(textoLibre), [textoLibre]);
 
   function aplicarPreset(s: SectorId) {
     const p = PRESETS[s];
-    setSector(s);
-    setNombre(p.nombre);
-    setCategoria(p.categoria);
-    setMunicipio(p.municipio);
-    setProvincia(p.provincia);
-    setTelefono(p.telefono);
-    setEmail(p.email);
-    setHorario(p.horario);
-    setVariante(p.variante);
-    setPaletaId(p.paletaId);
-    setTipografiaId(p.tipografiaId);
-    setTexturaFondo(p.texturaFondo);
-    setDensidad(p.densidad);
-    setHeroSubtitulo('');
     const servMatch = p.textoEjemplo.match(/Servicios:\s*(.+)/);
-    if (servMatch) setServiciosTexto(servMatch[1]);
+    setFormEjemplo((prev) => ({
+      ...prev,
+      sector: s,
+      nombre: p.nombre,
+      categoria: p.categoria,
+      municipio: p.municipio,
+      provincia: p.provincia,
+      telefono: p.telefono,
+      email: p.email,
+      horario: p.horario,
+      variante: p.variante,
+      paletaId: p.paletaId,
+      tipografiaId: p.tipografiaId,
+      texturaFondo: p.texturaFondo,
+      densidad: p.densidad,
+      heroSubtitulo: '',
+      serviciosTexto: servMatch ? servMatch[1] : prev.serviciosTexto,
+    }));
+  }
+
+  function mezclarEstiloSolo() {
+    const variantes: VarianteId[] = ['editorial', 'taller-directo', 'bento-tecnico', 'impacto-split'];
+    const paletas = Object.keys(PALETAS) as PaletaId[];
+    const tipografias = Object.keys(TIPOGRAFIAS) as TipografiaId[];
+    const bordes = Object.keys(ESTILOS_BORDE) as EstiloBordeId[];
+    const texturas = Object.keys(TEXTURAS_FONDO) as TexturaFondoId[];
+    const densidades = Object.keys(DENSIDADES) as DensidadId[];
+    const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+
+    actualizarFormActivo({
+      variante: pick(variantes),
+      paletaId: pick(paletas),
+      tipografiaId: pick(tipografias),
+      estiloBorde: pick(bordes),
+      texturaFondo: pick(texturas),
+      densidad: pick(densidades),
+    });
   }
 
   function aplicarAleatorio() {
@@ -327,20 +400,31 @@ export function GenerarView({
     const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
     const sectorNext = pick(sectores);
     const p = PRESETS[sectorNext];
-    aplicarPreset(sectorNext);
-    setVariante(pick(variantes));
-    setPaletaId(pick(paletas));
-    setTipografiaId(pick(tipografias));
-    setEstiloBorde(pick(bordes));
-    setTexturaFondo(pick(texturas));
-    setDensidad(pick(densidades));
-    setSlugCustom(`${limpiarSlug(p.nombre)}-${Math.random().toString(16).slice(2, 5)}`);
-    setHeroSubtitulo('');
+    const servMatch = p.textoEjemplo.match(/Servicios:\s*(.+)/);
+    setFormEjemplo({
+      sector: sectorNext,
+      nombre: p.nombre,
+      slugCustom: `${limpiarSlug(p.nombre)}-${Math.random().toString(16).slice(2, 5)}`,
+      categoria: p.categoria,
+      municipio: p.municipio,
+      provincia: p.provincia,
+      telefono: p.telefono,
+      email: p.email,
+      horario: p.horario,
+      variante: pick(variantes),
+      paletaId: pick(paletas),
+      tipografiaId: pick(tipografias),
+      estiloBorde: pick(bordes),
+      texturaFondo: pick(texturas),
+      densidad: pick(densidades),
+      heroSubtitulo: '',
+      serviciosTexto: servMatch ? servMatch[1] : '',
+    });
   }
 
   function crearDesdeFormulario() {
     setError('');
-    if (!nombre.trim()) {
+    if (!formActivo.nombre.trim()) {
       setError('Escribe el nombre del negocio.');
       return;
     }
@@ -419,10 +503,11 @@ export function GenerarView({
   }
 
   const pestanas: Array<{ id: MetodoGeneracion; titulo: string; Icono: typeof Plus }> = [
-    { id: 'formulario', titulo: 'Formulario', Icono: Plus },
-    { id: 'texto', titulo: 'Pegar notas', Icono: FileText },
+    { id: 'cero', titulo: 'Desde cero', Icono: FilePlus2 },
+    { id: 'formulario', titulo: 'Con ejemplo', Icono: Plus },
+    { id: 'texto', titulo: 'Notas', Icono: FileText },
     { id: 'lote', titulo: 'CSV / Apify', Icono: FileSpreadsheet },
-    { id: 'json', titulo: 'Importar JSON', Icono: FileCode2 },
+    { id: 'json', titulo: 'JSON', Icono: FileCode2 },
   ];
 
   return (
@@ -433,7 +518,7 @@ export function GenerarView({
             Generar sitio
           </h1>
           <p className="text-[13px] text-[#52525B] dark:text-[#A1A1AA] mt-1">
-            Elige cómo cargar los datos del negocio. Todo funciona en local desde el navegador.
+            Empieza desde cero con la ficha vacía o elige una plantilla con datos de ejemplo.
           </p>
         </div>
 
@@ -465,7 +550,7 @@ export function GenerarView({
         </div>
       </div>
 
-      {(metodo === 'formulario' || metodo === 'texto') && (
+      {(metodo === 'cero' || metodo === 'formulario' || metodo === 'texto') && (
         <div className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-md bg-[#F4F4F5] dark:bg-[#1C1E22] border border-[#E4E4E7] dark:border-[#26282D]">
           <button
             type="button"
@@ -509,8 +594,8 @@ export function GenerarView({
         </div>
       )}
 
-      {/* Método 1: Formulario */}
-      {metodo === 'formulario' && (
+      {/* Métodos 1 y 2: Desde cero (principal, vacío) y Con ejemplo (prefilled) */}
+      {(metodo === 'cero' || metodo === 'formulario') && (
         <div className="grid lg:grid-cols-12 gap-5 items-start">
           <div
             className={`lg:col-span-5 bg-[#FFFFFF] dark:bg-[#141518] border border-[#E4E4E7] dark:border-[#26282D] rounded-lg p-4 sm:p-5 space-y-4 min-w-0 ${
@@ -520,25 +605,42 @@ export function GenerarView({
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
-                  Ejemplo por sector
+                  {esModoCero ? 'Tipo de negocio (base)' : 'Ejemplo por sector'}
                 </span>
-                <button
-                  type="button"
-                  onClick={aplicarAleatorio}
-                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
-                >
-                  <Shuffle className="w-3 h-3 shrink-0" />
-                  Mezclar estilo
-                </button>
+                <div className="flex items-center gap-3 shrink-0">
+                  {esModoCero && hayContenidoCero && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormCero(ESTADO_CERO_INICIAL);
+                        setError('');
+                      }}
+                      className="inline-flex items-center gap-1 text-[12px] font-medium text-[#71717A] dark:text-[#848894] hover:text-[#111315] dark:hover:text-[#F4F5F7] cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3 shrink-0" />
+                      Limpiar
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={esModoCero ? mezclarEstiloSolo : aplicarAleatorio}
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
+                  >
+                    <Shuffle className="w-3 h-3 shrink-0" />
+                    Mezclar estilo
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                 {(Object.keys(PRESETS) as SectorId[]).map((s) => (
                   <button
                     key={s}
                     type="button"
-                    onClick={() => aplicarPreset(s)}
+                    onClick={() =>
+                      esModoCero ? actualizarFormActivo({ sector: s }) : aplicarPreset(s)
+                    }
                     className={`px-2.5 h-[34px] rounded-md border text-[12px] font-medium transition-colors cursor-pointer truncate ${
-                      sector === s
+                      formActivo.sector === s
                         ? 'border-[#111315] dark:border-[#F4F5F7] bg-[#111315] dark:bg-[#F4F5F7] text-[#FFFFFF] dark:text-[#111315]'
                         : 'border-[#E4E4E7] dark:border-[#26282D] bg-[#FAFAFA] dark:bg-[#1C1E22] hover:border-[#D4D4D8] dark:hover:border-[#34373E] text-[#52525B] dark:text-[#A1A1AA]'
                     }`}
@@ -555,8 +657,9 @@ export function GenerarView({
                   Nombre del negocio
                 </span>
                 <input
-                  value={nombre}
-                  onChange={(e) => setNombre(e.target.value)}
+                  value={formActivo.nombre}
+                  onChange={(e) => actualizarFormActivo({ nombre: e.target.value })}
+                  placeholder={esModoCero ? 'Escribe el nombre del negocio' : undefined}
                   className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
@@ -570,64 +673,72 @@ export function GenerarView({
                     /
                   </span>
                   <input
-                    value={slugCustom}
+                    value={formActivo.slugCustom}
                     onChange={(e) =>
-                      setSlugCustom(
-                        e.target.value
+                      actualizarFormActivo({
+                        slugCustom: e.target.value
                           .normalize('NFD')
                           .replace(/[\u0300-\u036f]/g, '')
                           .toLowerCase()
                           .replace(/[^a-z0-9-]+/g, '-')
                           .replace(/^-+/, '')
                           .slice(0, 48),
-                      )
+                      })
                     }
-                    placeholder={limpiarSlug(nombre) || 'mi-negocio'}
+                    placeholder={limpiarSlug(formActivo.nombre) || 'mi-negocio'}
                     className="flex-1 min-w-0 h-[36px] px-2.5 text-[13px] font-mono bg-transparent text-[#111315] dark:text-[#F4F5F7] focus:outline-none"
                   />
                 </div>
                 <span className="text-[11px] font-mono text-[#71717A] dark:text-[#848894] mt-1 block truncate">
-                  {urlPublicaSitio(urlBase, limpiarSlug(slugCustom || nombre) || 'mi-negocio')}
+                  {urlPublicaSitio(
+                    urlBase,
+                    limpiarSlug(formActivo.slugCustom || formActivo.nombre) || 'mi-negocio',
+                  )}
                 </span>
               </label>
 
               <label className="block">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Actividad</span>
                 <input
-                  value={categoria}
-                  onChange={(e) => setCategoria(e.target.value)}
+                  value={formActivo.categoria}
+                  onChange={(e) => actualizarFormActivo({ categoria: e.target.value })}
+                  placeholder={esModoCero ? 'Ej. Cafetería, taller…' : undefined}
                   className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
               <label className="block">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Ciudad</span>
                 <input
-                  value={municipio}
-                  onChange={(e) => setMunicipio(e.target.value)}
+                  value={formActivo.municipio}
+                  onChange={(e) => actualizarFormActivo({ municipio: e.target.value })}
+                  placeholder={esModoCero ? 'Ej. Sevilla' : undefined}
                   className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
               <label className="block">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Teléfono</span>
                 <input
-                  value={telefono}
-                  onChange={(e) => setTelefono(e.target.value)}
+                  value={formActivo.telefono}
+                  onChange={(e) => actualizarFormActivo({ telefono: e.target.value })}
+                  placeholder={esModoCero ? '+34 600 00 00 00' : undefined}
                   className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
               <label className="block">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Email</span>
                 <input
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  value={formActivo.email}
+                  onChange={(e) => actualizarFormActivo({ email: e.target.value })}
+                  placeholder={esModoCero ? 'hola@minegocio.es' : undefined}
                   className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
               <label className="block sm:col-span-2">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Horario</span>
                 <input
-                  value={horario}
-                  onChange={(e) => setHorario(e.target.value)}
+                  value={formActivo.horario}
+                  onChange={(e) => actualizarFormActivo({ horario: e.target.value })}
+                  placeholder={esModoCero ? 'Ej. Lunes a viernes 09:00–19:00' : undefined}
                   className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
               </label>
@@ -636,8 +747,8 @@ export function GenerarView({
                   Frase de portada <span className="text-[#71717A] dark:text-[#848894] font-normal">(opcional)</span>
                 </span>
                 <input
-                  value={heroSubtitulo}
-                  onChange={(e) => setHeroSubtitulo(e.target.value)}
+                  value={formActivo.heroSubtitulo}
+                  onChange={(e) => actualizarFormActivo({ heroSubtitulo: e.target.value })}
                   placeholder="Si lo dejas vacío se usa el texto del sector"
                   className="studio-input mt-1 h-[36px] px-3 text-[13px]"
                 />
@@ -647,8 +758,9 @@ export function GenerarView({
                   Servicios (separados por comas)
                 </span>
                 <textarea
-                  value={serviciosTexto}
-                  onChange={(e) => setServiciosTexto(e.target.value)}
+                  value={formActivo.serviciosTexto}
+                  onChange={(e) => actualizarFormActivo({ serviciosTexto: e.target.value })}
+                  placeholder={esModoCero ? 'Ej. Servicio 1, Servicio 2, Servicio 3' : undefined}
                   rows={2}
                   className="studio-input mt-1 px-3 py-2 text-[13px]"
                 />
@@ -659,8 +771,10 @@ export function GenerarView({
               <label className="block">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Diseño</span>
                 <select
-                  value={variante}
-                  onChange={(e) => setVariante(e.target.value as VarianteId)}
+                  value={formActivo.variante}
+                  onChange={(e) =>
+                    actualizarFormActivo({ variante: e.target.value as VarianteId })
+                  }
                   className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.entries(ETIQUETAS_VARIANTE).map(([k, l]) => (
@@ -673,8 +787,10 @@ export function GenerarView({
               <label className="block">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Paleta</span>
                 <select
-                  value={paletaId}
-                  onChange={(e) => setPaletaId(e.target.value as PaletaId)}
+                  value={formActivo.paletaId}
+                  onChange={(e) =>
+                    actualizarFormActivo({ paletaId: e.target.value as PaletaId })
+                  }
                   className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.values(PALETAS).map((p) => (
@@ -687,8 +803,10 @@ export function GenerarView({
               <label className="block">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Tipografía</span>
                 <select
-                  value={tipografiaId}
-                  onChange={(e) => setTipografiaId(e.target.value as TipografiaId)}
+                  value={formActivo.tipografiaId}
+                  onChange={(e) =>
+                    actualizarFormActivo({ tipografiaId: e.target.value as TipografiaId })
+                  }
                   className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.values(TIPOGRAFIAS).map((t) => (
@@ -701,8 +819,10 @@ export function GenerarView({
               <label className="block">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Bordes</span>
                 <select
-                  value={estiloBorde}
-                  onChange={(e) => setEstiloBorde(e.target.value as EstiloBordeId)}
+                  value={formActivo.estiloBorde}
+                  onChange={(e) =>
+                    actualizarFormActivo({ estiloBorde: e.target.value as EstiloBordeId })
+                  }
                   className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.values(ESTILOS_BORDE).map((b) => (
@@ -715,8 +835,10 @@ export function GenerarView({
               <label className="block">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Fondo</span>
                 <select
-                  value={texturaFondo}
-                  onChange={(e) => setTexturaFondo(e.target.value as TexturaFondoId)}
+                  value={formActivo.texturaFondo}
+                  onChange={(e) =>
+                    actualizarFormActivo({ texturaFondo: e.target.value as TexturaFondoId })
+                  }
                   className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.values(TEXTURAS_FONDO).map((tx) => (
@@ -729,8 +851,10 @@ export function GenerarView({
               <label className="block">
                 <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">Espaciado</span>
                 <select
-                  value={densidad}
-                  onChange={(e) => setDensidad(e.target.value as DensidadId)}
+                  value={formActivo.densidad}
+                  onChange={(e) =>
+                    actualizarFormActivo({ densidad: e.target.value as DensidadId })
+                  }
                   className="studio-input mt-1 h-[36px] px-2.5 text-[13px]"
                 >
                   {Object.values(DENSIDADES).map((d) => (
@@ -756,20 +880,45 @@ export function GenerarView({
               panelMovil === 'editor' ? 'hidden lg:block' : 'block'
             }`}
           >
-            <DemoPreview
-              cliente={previewFormulario}
-              pagina="inicio"
-              paletaId={paletaId}
-              variante={variante}
-              modo="demo"
-              dispositivo="escritorio"
-              urlBase={urlBase}
-              modoSimpleMovil={esMovil}
-              mostrarDockMovil={esMovil}
-              onCambiarVariante={setVariante}
-              onCambiarPaleta={setPaletaId}
-              altoClassName="h-[calc(100dvh-18rem)] min-h-[380px] max-h-[700px] lg:h-[670px]"
-            />
+            {esModoCero && !hayContenidoCero ? (
+              <div className="min-h-[380px] lg:h-[670px] rounded-md border border-dashed border-[#D4D4D8] dark:border-[#34373E] bg-[#FFFFFF]/80 dark:bg-[#141518]/80 flex flex-col items-center justify-center px-6 py-12 text-center">
+                <div className="w-10 h-10 rounded-lg bg-[#F4F4F5] dark:bg-[#1C1E22] border border-[#E4E4E7] dark:border-[#26282D] flex items-center justify-center mb-3.5">
+                  <FilePlus2 className="w-5 h-5 text-[#71717A] dark:text-[#848894]" />
+                </div>
+                <p className="text-[15px] font-semibold text-[#111315] dark:text-[#F4F5F7]">
+                  Tu web aparecerá aquí
+                </p>
+                <p className="text-[13px] text-[#52525B] dark:text-[#A1A1AA] mt-1.5 max-w-sm leading-relaxed">
+                  Rellena el nombre del negocio (y lo que quieras añadir) para ver la vista previa en tiempo real.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMetodo('formulario');
+                    setPanelMovil('editor');
+                    setError('');
+                  }}
+                  className="mt-5 px-3.5 h-[36px] rounded-md studio-btn-secondary text-[12.5px] font-medium cursor-pointer"
+                >
+                  O empezar con un ejemplo
+                </button>
+              </div>
+            ) : (
+              <DemoPreview
+                cliente={previewFormulario}
+                pagina="inicio"
+                paletaId={formActivo.paletaId}
+                variante={formActivo.variante}
+                modo="demo"
+                dispositivo="escritorio"
+                urlBase={urlBase}
+                modoSimpleMovil={esMovil}
+                mostrarDockMovil={esMovil}
+                onCambiarVariante={(v) => actualizarFormActivo({ variante: v })}
+                onCambiarPaleta={(p) => actualizarFormActivo({ paletaId: p })}
+                altoClassName="h-[calc(100dvh-18rem)] min-h-[380px] max-h-[700px] lg:h-[670px]"
+              />
+            )}
           </div>
         </div>
       )}
